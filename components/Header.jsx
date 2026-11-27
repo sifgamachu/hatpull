@@ -31,7 +31,7 @@ export default function Header() {
             <Link className="account-menu-row account-menu-primary" href={SITE.santa + "/new"}>Create a new celebration<span aria-hidden="true">›</span></Link>
             <Link className="account-menu-row" href={SITE.santa + "/wish-lists/create"}>Create a wish list<span aria-hidden="true">›</span></Link>
           </div>
-          <div className="account-menu-group">{[["My celebrations", "/my"], ["My wish lists", "/wish-lists"], ["My friends", "/friends"], ["Gift Finder", "/gift-finder"]].map(([label, path]) => <Link className="account-menu-row" key={path} href={SITE.santa + path}>{label}<span aria-hidden="true">›</span></Link>)}</div>
+          <div className="account-menu-group">{[["My celebrations", "/my"], ["My wish lists", "/wish-lists"], ["My friends", "/friends"], ["Gift Finder", "/gift-finder"], ["Get the Hatpull app", "/app"]].map(([label, path]) => <Link className="account-menu-row" key={path} href={SITE.santa + path}>{label}<span aria-hidden="true">›</span></Link>)}</div>
           <div className="account-menu-group"><Link className="account-menu-row" href={SITE.santa + "/account"}>My account<span aria-hidden="true">›</span></Link></div>
           <div className="account-menu-session">{user ? <><span>{user.email}</span><button className="link" type="button" disabled={leaving} onClick={async () => { setLeaving(true); try { await signOut(); close(); } finally { setLeaving(false); } }}>{leaving ? "Signing out…" : "Sign out"}</button></> : <button className="link" type="button" onClick={() => { close(); setLogin(true); }}>Sign in</button>}</div>
           <div className="account-menu-gifts" aria-hidden="true">{[0,1,2,3,4].map(i => <span key={i}><i/><b/></span>)}</div>

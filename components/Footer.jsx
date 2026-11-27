@@ -16,6 +16,7 @@ export default function Footer() {
         <Link href={SITE.santa + "/how-it-works"}>How it works</Link>
         <Link href={SITE.santa + "/secret-santa-rules"}>Secret Santa rules</Link>
         <Link href={SITE.santa + "/faq"}>FAQ</Link>
+        <Link href={SITE.santa + "/app"}>Get the Hatpull app</Link>
         <Link href={SITE.santa + "/about"}>About</Link>
         <Link href={SITE.santa + "/contact"}>Contact</Link>
         <Link href="/network-access">Network help</Link>
