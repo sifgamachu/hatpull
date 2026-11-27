@@ -3,6 +3,7 @@ import { SITE } from "@/lib/core";
 import Link from "next/link";
 import NamePicker from "./NamePicker";
 import Festive from "./Festive";
+import AppDownloadBanner from "./AppDownloadBanner";
 
 const FAQ = [
   ["Is the name picker really random?", "Each spin selects an entry using your browser's cryptographic random values before the wheel animation finishes. Each entry gets one place on the wheel; repeated names count as separate entries."],
@@ -19,6 +20,7 @@ export default function PickerPage() {
   return (
     <div className="page">
       <Festive on={false} />
+      <AppDownloadBanner />
       <section className="picker-hero">
         <p className="eyebrow">Hatpull · free online name wheel</p>
         <h1>Random Name Picker</h1>

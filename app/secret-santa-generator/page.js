@@ -1,4 +1,5 @@
 import StartHero from '@/components/StartHero';
+import AppDownloadBanner from '@/components/AppDownloadBanner';
 import { siteIdentity } from "@/lib/search";
 import { APP_STORE_ID } from "@/lib/app-links";
 import Link from "next/link";
@@ -36,6 +37,7 @@ export default function SantaLanding() {
   return (
     <div className="page journey-surface">
       <Festive />
+      <AppDownloadBanner />
       <StartHero/>
 
       <section className="section" aria-labelledby="start-choice-title">
