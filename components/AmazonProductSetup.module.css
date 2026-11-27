@@ -1,0 +1,4 @@
+.browseAction{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.disclosure{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:500;line-height:1.5;color:#52615a;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.disclosure:hover{color:#203f35}
+.disclosure:focus-visible{outline:2px solid #246346;outline-offset:4px;border-radius:3px}

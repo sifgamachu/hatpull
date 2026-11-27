@@ -26,7 +26,7 @@ export default function Footer() {
       <div className="footer-links more">
         {LANDINGS.map(l => <Link key={l.slug} href={`${SITE.santa}/${l.slug}`}>{l.nav}</Link>)}
       </div>
-      <div className="tiny" style={{ marginTop: 8 }}>{AMAZON_DISCLOSURE}</div>
+      <div id="affiliate-disclosure" className="small" tabIndex={-1} style={{ marginTop: 16, scrollMarginTop: 100 }}><strong>Shopping disclosure</strong><p>{AMAZON_DISCLOSURE}</p></div>
       <div className="tiny" style={{ marginTop: 4 }}>© {new Date().getFullYear()} Hatpull.</div>
     </footer>
   );
