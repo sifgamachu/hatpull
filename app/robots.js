@@ -5,6 +5,8 @@ export default async function robots() {
   if (!publicHost) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [{ userAgent: ["*", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"], allow: "/", disallow: ["/g/", "/join/", "/invite/", "/my", "/api/", "/account", "/auth/", "/unsubscribe", "/share-gift"] }],
-    sitemap: `https://${host}/sitemap.xml`,
+    sitemap: host === "hatpull.com"
+      ? ["https://hatpull.com/sitemap.xml", "https://hatpull.com/sitemap.txt"]
+      : `https://${host}/sitemap.xml`,
   };
 }
