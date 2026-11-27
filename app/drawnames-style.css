@@ -272,7 +272,7 @@ html:root body .reference-setup-choice .setup-card{padding:0;border:0;box-shadow
 html:root body .reference-gift-finder{width:760px;max-width:100%;margin:6px auto 60px;padding:20px;background:#fff;border-radius:18px}
 .reference-finder-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .reference-finder-heading h1{font-size:28px}
-.reference-gift-finder .gift-journey-progress,.reference-gift-finder .shop-utility,.reference-gift-finder .shop-navigation{display:none}
+.reference-gift-finder .gift-journey-progress,.reference-gift-finder .shop-utility{display:none}
 .reference-gift-finder .gift-stores{border:0;box-shadow:none;background:#fff}
 .reference-finder-context{font-size:13px;margin:0 0 12px;color:#0764ff}
 .reference-finder-context>summary{cursor:pointer}

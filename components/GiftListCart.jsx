@@ -3,7 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Link from 'next/link';
 import { rpc } from '@/lib/db';
 import { getG } from '@/lib/store';
-import { money } from '@/lib/core';
+import { money, AFF_REL, AMAZON_DISCLOSURE } from '@/lib/core';
+import { amazonGiftHref, amazonLinkKind } from '@/lib/amazon-links.mjs';
+import QuickWish from './QuickWish';
 import { ownedGiftItems, ownedGiftDemographics, mergeSavedWish, giftListError } from '@/lib/gift-list.mjs';
 import { ebayItemId } from '@/lib/ebay-products.mjs';
 import { amazonWishListUrl } from '@/lib/amazon-wish-list.mjs';
@@ -24,7 +26,7 @@ export function GiftListButton({ compact = false }) {
 // Key this provider by account + celebration + participant to discard private state on a switch.
 export function GiftListCartProvider({ target, children, disabled = false, onBusy, onChanged, initialItems, initialProfile, request = rpc, contextLoading = false, showDock = true, browseHint }) {
   const [items,setItems]=useState(initialItems ?? null),[error,setError]=useState(''),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null),[undo,setUndo]=useState(null),[editing,setEditing]=useState(null);
-  const [profile,setProfile]=useState(initialProfile),[profileReady,setProfileReady]=useState(!!initialProfile);
+  const [linkBusy,setLinkBusy]=useState(false),[profile,setProfile]=useState(initialProfile),[profileReady,setProfileReady]=useState(!!initialProfile);
   const generation=useRef(0),writing=useRef(false),alive=useRef(true),recent=useRef({});
   const gid=target?.gid, mid=target?.mid;
   const refresh=useCallback(async()=>{
@@ -39,7 +41,7 @@ export function GiftListCartProvider({ target, children, disabled = false, onBus
   useEffect(()=>{alive.current=true;refresh();const wake=()=>{if(!document.hidden)refresh();};window.addEventListener('focus',wake);window.addEventListener('hatpull:groups',wake);window.addEventListener('storage',wake);return()=>{alive.current=false;generation.current++;window.removeEventListener('focus',wake);window.removeEventListener('hatpull:groups',wake);window.removeEventListener('storage',wake);};},[refresh]);
   useEffect(()=>{if(initialItems)setItems(initialItems);},[initialItems]);
   useEffect(()=>{if(initialProfile){setProfile(initialProfile);setProfileReady(true);}},[initialProfile]);
-  useEffect(()=>{onBusy?.(busy);return()=>onBusy?.(false);},[busy,onBusy]);
+  useEffect(()=>{onBusy?.(busy||linkBusy);return()=>onBusy?.(false);},[busy,linkBusy,onBusy]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),7000);return()=>clearTimeout(timer);},[notice]);
   function saved(result,product) {
     if(!alive.current||!result?.wish)return;
@@ -50,7 +52,7 @@ export function GiftListCartProvider({ target, children, disabled = false, onBus
     refresh();
   }
   async function change(action,wish) {
-    if(!gid||!mid||writing.current||disabled)return false;
+    if(!gid||!mid||writing.current||disabled||linkBusy)return false;
     writing.current=true;generation.current++;setBusy(true);setError('');
     try {
       const result=await request('hp_change_wish',{p_gid:gid,p_mtok:getG(gid)?.mtok||null,p_target:mid,p_action:action,p_wish:wish});
@@ -62,18 +64,19 @@ export function GiftListCartProvider({ target, children, disabled = false, onBus
     } catch(e){if(alive.current)setError(giftListError(e));return false;}
     finally {writing.current=false;if(alive.current)setBusy(false);}
   }
-  const show=()=>{setOpen(true);refresh();},close=()=>{if(!busy){setOpen(false);setEditing(null);}};
+  const show=()=>{setOpen(true);refresh();},close=()=>{if(!busy&&!linkBusy){setOpen(false);setEditing(null);}};
   const value={target,items,profile,profileReady,busy,saved,show,contextLoading};
   return <Cart.Provider value={value}>{children}
     {showDock&&!open&&<div className={'gift-list-dock'+(notice?' has-notice':'')}><div className="gift-list-dock-copy" role="status">{notice?<><strong>✓ {notice.added?'Added to your gift list':'Already on your gift list'}</strong><span>{notice.title}</span></>:<><strong>{items?.length?`${items.length} saved · ready for your gift-giver`:(browseHint?.title||'See something you love?')}</strong><span>{items?.length?'Saved in your Hatpull wish list.':(browseHint?.text||'Tap Add to gift list. We’ll keep it here.')}</span></>}</div><GiftListButton compact/></div>}
     {open&&<Sheet className="gift-cart-sheet" onClose={close}>
-      <div className="gift-cart-heading"><div><p className="eyebrow">Your picks, all in one place</p><h2>Your gift list {items&&<span>({items.length})</span>}</h2></div><button className="gift-cart-close" onClick={close} disabled={busy} aria-label="Close your gift list">✕</button></div>
+      <div className="gift-cart-heading"><div><p className="eyebrow">Your picks, all in one place</p><h2>Your gift list {items&&<span>({items.length})</span>}</h2></div><button className="gift-cart-close" onClick={close} disabled={busy||linkBusy} aria-label="Close your gift list">✕</button></div>
       {target?<><div className="gift-cart-destination"><strong>For {target.person}</strong><span>{target.name}{target.budget?` · ${money(target.cur,target.budget)} per gift`:''}</span></div><p className="gift-cart-explainer">Saved automatically for your gift-giver. No checkout or sending needed.</p></>:<div className="gift-cart-empty"><GiftListIcon/><h3>Let’s find your celebration.</h3><p>{'Choose your celebration above so we save gifts to the right person. If you haven’t joined yet, open your invitation first.'}</p><button className="btn" onClick={()=>{close();document.getElementById('gift-celebration')?.focus();}}>Choose my celebration</button><Link href="/my" className="link">Find my celebrations →</Link></div>}
-      {error&&<div className="note err" role="alert">{error} <button className="link" disabled={busy} onClick={refresh}>Try again</button></div>}
+      {target&&<div className="gift-cart-paste"><h3>Add a product link</h3><QuickWish bare target={target} disabled={busy||disabled} onBusy={setLinkBusy} onSaved={onChanged}/></div>}
+      {error&&<div className="note err" role="alert">{error} <button className="link" disabled={busy||linkBusy} onClick={refresh}>Try again</button></div>}
       {target&&!items&&!error&&<p role="status">Loading your saved gifts…</p>}
-      {undo&&<div className="gift-cart-undo" role="status"><span>Gift removed.</span><button onClick={()=>change('restore',undo)} disabled={busy||disabled}>Undo</button></div>}
-      {target&&items&&<GiftCartItems items={items} target={target} recent={recent.current} editing={editing} setEditing={setEditing} change={change} disabled={busy||disabled} close={close}/>}
-      {target&&<footer className="gift-cart-footer"><button className="btn" onClick={close} disabled={busy}>Continue browsing</button><Link className="link" href={`/g/${gid}/w/${mid}`}>Open full wish list →</Link><p>These are gift wishes. Adding one does not place an order.</p></footer>}
+      {undo&&<div className="gift-cart-undo" role="status"><span>Gift removed.</span><button onClick={()=>change('restore',undo)} disabled={busy||linkBusy||disabled}>Undo</button></div>}
+      {target&&items&&<GiftCartItems items={items} target={target} recent={recent.current} editing={editing} setEditing={setEditing} change={change} disabled={busy||linkBusy||disabled} close={close}/>}
+      {target&&<footer className="gift-cart-footer"><button className="btn" onClick={close} disabled={busy||linkBusy}>Continue browsing</button><Link className="link" href={`/g/${gid}/w/${mid}`}>Open full wish list →</Link><p>These are gift wishes. Adding one does not place an order.</p></footer>}
     </Sheet>}
   </Cart.Provider>;
 }
@@ -88,12 +91,13 @@ function GiftCartItems({items,target,recent,editing,setEditing,change,disabled,c
       <div className="gift-cart-picture">{list?<GiftListIcon/>:<ProductPicture product={product} art={w.art}/>}</div>
       <div className="gift-cart-item-content"><h3>{title}</h3>{list?<p>One saved Amazon list. Open it to see its gifts.</p>:product?<ProductPrice product={product}/>:<p className="gift-cart-price-note">{w.p?`${money(target.cur,w.p)} · your estimate`:'Current price available at the store'}</p>}
       {(w.size||w.color)&&<p className="gift-cart-preferences">{[w.size&&`Size: ${w.size}`,w.color&&`Color: ${w.color}`].filter(Boolean).join(' · ')}</p>}{w.n&&<p className="gift-cart-note">{w.n}</p>}
+      {!list&&w.u&&<a className="link small" href={product?.provider==='ebay'?product.url:amazonGiftHref(w.u,process.env.NEXT_PUBLIC_AMAZON_TAG)} target="_blank" rel={AFF_REL}>{amazonLinkKind(w.u)?'View & buy on Amazon':ebayItemId(w.u)?'View gift on eBay':'View gift at store'} ↗</a>}
       {list&&<a className="link small" href={list} target="_blank" rel="noopener noreferrer nofollow">Open Amazon list ↗</a>}
       <div className="gift-cart-actions">{!list&&<button disabled={disabled} onClick={()=>setEditing(editing===w.id?null:w.id)}>{editing===w.id?'Cancel details':'Add size, color or a note'}</button>}<button disabled={disabled} onClick={()=>change('remove',{id:w.id})}>Remove</button></div>
       {editing===w.id&&<GiftDetails key={w.id} wish={w} disabled={disabled} onSave={patch=>change('edit',patch)}/>}
       </div>
     </article>;
-  })}{Object.values(products).some(p=>p.provider!=='ebay')&&<AmazonPriceDetails/>}</div>;
+  })}{items.some(w=>amazonLinkKind(w.u))&&<p className="tiny muted">{AMAZON_DISCLOSURE}</p>}{Object.values(products).some(p=>p.provider!=='ebay')&&<AmazonPriceDetails/>}</div>;
 }
 function GiftDetails({wish,disabled,onSave}) {
   const [size,setSize]=useState(wish.size||''),[color,setColor]=useState(wish.color||''),[note,setNote]=useState(wish.n||'');

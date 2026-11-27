@@ -13,7 +13,6 @@ import { cleanWishDemographics } from "@/lib/gift-preferences.mjs";
 import { GiftListCartProvider } from "./GiftListCart";
 import { ebayItemId } from "@/lib/ebay-products.mjs";
 import QuickWish from "./QuickWish";
-import AmazonListSetup from "./AmazonListSetup";
 import { amazonWishListUrl } from "@/lib/amazon-wish-list.mjs";
 import { GIFT_CONTEXT_KEY, giftContextId } from "@/lib/gift-intake.mjs";
 import OrganizerAccess, { isOrganizerError } from "./OrganizerAccess";
@@ -84,7 +83,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
     if (['idea','asin','edit'].some(k => url.searchParams.has(k))) { ['idea','asin','edit'].forEach(k => url.searchParams.delete(k)); history.replaceState(null, "", url.pathname + url.search + url.hash); }
   }, []);
   useEffect(() => { try { localStorage.setItem(GIFT_CONTEXT_KEY, giftContextId({ gid, mid: m.id })); } catch {} }, [gid, m.id]);
-  const [quickSaving, setQuickSaving] = useState(false), [listSaving, setListSaving] = useState(false), [catalogSaving,setCatalogSaving]=useState(false),[cartSaving,setCartSaving]=useState(false);
+  const [quickSaving, setQuickSaving] = useState(false), [catalogSaving,setCatalogSaving]=useState(false),[cartSaving,setCartSaving]=useState(false);
   const [about, setAbout] = useState({ hobbies: prof.hobbies || "", address: prof.address || "" });
   const aboutBase = useRef(about);
   useEffect(() => {
@@ -112,7 +111,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
   const showIdeas = () => document.getElementById("wishlist-gift-ideas")?.scrollIntoView({behavior:"smooth",block:"start"});
   const [ans, setAns] = useState({});
   async function saveProfile(nextItems, extra = {}) {
-    if (writing.current || quickSaving || listSaving || catalogSaving || cartSaving || profileSaving) return false;
+    if (writing.current || quickSaving || catalogSaving || cartSaving || profileSaving) return false;
     const profile = { ...prof, ...extra, items: nextItems };
     if (nextItems.length > MAX_WISHES || new TextEncoder().encode(JSON.stringify(profile)).length > MAX_PROFILE_BYTES) { toast("Your wish list is full. Shorten a few notes or remove an item first."); return false; }
     writing.current = true; setSaving(true); setDraft(nextItems);
@@ -138,7 +137,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
     if (await saveProfile(items, patch)) { aboutBase.current = { ...about }; toast('Saved'); }
   }
   async function removeWish(id) {
-    if (writing.current || quickSaving || listSaving || catalogSaving || cartSaving || profileSaving) return;
+    if (writing.current || quickSaving || catalogSaving || cartSaving || profileSaving) return;
     writing.current = true; setSaving(true);
     try {
       await rpc('hp_change_wish', { p_gid: gid, p_mtok: tokens.mtok, p_target: m.id, p_action: 'remove', p_wish: { id } });
@@ -159,17 +158,17 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
     } catch { toast("Couldn't copy from that celebration."); }
   }
   return (
-    <GiftListCartProvider key={m.id} target={target} initialItems={items} initialProfile={demographics} disabled={saving||quickSaving||listSaving||catalogSaving||profileSaving} showDock={browsing&&(!!store||items.length>0)} onBusy={setCartSaving} onChanged={async()=>{await reload();setDraft(null);}}>
+    <GiftListCartProvider key={m.id} target={target} initialItems={items} initialProfile={demographics} disabled={saving||quickSaving||catalogSaving||profileSaving} showDock={browsing&&(!!store||items.length>0)} onBusy={setCartSaving} onChanged={async()=>{await reload();setDraft(null);}}>
     <>
       <div className="wish-profile-stage" ref={profileStage} hidden={browsing}>
-        <WishProfileChoices gid={gid} mid={m.id} token={tokens.mtok} person={m.kid?m.name:null} celebration={g.name} value={demographics} onChange={setDemographicDraft} onBusy={setProfileSaving} onSaved={reload} onContinue={showStores} onAgeValidityChange={setAgeValid} disabled={saving||quickSaving||listSaving||catalogSaving||cartSaving}/>
+        <WishProfileChoices gid={gid} mid={m.id} token={tokens.mtok} person={m.kid?m.name:null} celebration={g.name} value={demographics} onChange={setDemographicDraft} onBusy={setProfileSaving} onSaved={reload} onContinue={showStores} onAgeValidityChange={setAgeValid} disabled={saving||quickSaving||catalogSaving||cartSaving}/>
       </div>
       <div className="wish-shopping-stage stack" hidden={!browsing}>
       <div className="wish-toolbar"><div><p className="eyebrow">Picked by you. A surprise from them.</p><h2>Your little wish collection</h2><p className="muted small">Add a few favorites and the details that make them yours.</p></div><div className="row"><button className="btn small ghost" disabled={saving||catalogSaving||cartSaving||profileSaving} onClick={editPreferences}>Edit preferences</button><button className="btn small ghost" disabled={saving||catalogSaving||cartSaving||profileSaving} onClick={showIdeas}>Browse gift ideas</button><button className="btn small" disabled={saving || catalogSaving || profileSaving || items.length >= MAX_WISHES} onClick={() => setSelection({})}>+ Add a gift or link</button></div></div>
       <div className="wish-discovery wish-store-discovery" id="wishlist-gift-ideas" ref={storeStage}>
-        {storesVisited&&<GiftStores target={target} budget={g.budget} currency={g.cur} profile={demographics} showPreferences={false} store={store} onStoreChange={setStore} selectionDisabled={!ageValid} disabled={!browsing||saving||quickSaving||listSaving||cartSaving||profileSaving||!ageValid} onBusy={setCatalogSaving} onSaved={async()=>{await reload();setDraft(null);}} amazonPanel={<AmazonListSetup onListPage target={target} items={items} disabled={saving||quickSaving||catalogSaving||cartSaving||profileSaving} onBusy={setListSaving} onSaved={async()=>{await reload();setDraft(null);}}/>}/>}
+        {storesVisited&&<GiftStores target={target} budget={g.budget} currency={g.cur} profile={demographics} showPreferences={false} store={store} onStoreChange={setStore} selectionDisabled={!ageValid} disabled={!browsing||saving||quickSaving||cartSaving||profileSaving||!ageValid} onBusy={setCatalogSaving} onSaved={async()=>{await reload();setDraft(null);}}/>}
       </div>
-      <details className="individual-gifts" open={!items.some(w => amazonWishListUrl(w.u))}><summary>Paste a gift link from any store</summary><QuickWish target={{ gid, mid: m.id, person: m.name, name: g.name }} disabled={saving || listSaving || catalogSaving || profileSaving} onBusy={setQuickSaving} onSaved={async () => { await reload(); setDraft(null); }}/></details>
+      <details className="individual-gifts" hidden={store==='amazon'} open><summary>Paste a gift link from any store</summary><QuickWish target={{ gid, mid: m.id, person: m.name, name: g.name }} disabled={saving || catalogSaving || profileSaving} onBusy={setQuickSaving} onSaved={async () => { await reload(); setDraft(null); }}/></details>
       {items.length ? <div className="product-grid wish-grid">{items.map((w, i) => <WishCard key={w.id} wish={w} group={g} product={products[w.a || ebayItemId(w.u)]}><div className="row"><button className="btn small ghost" disabled={saving||catalogSaving||cartSaving||profileSaving} onClick={() => setSelection({ ...w, editing: true })}>Edit wish</button><button className="btn small ghost" aria-label={`Move ${w.t} earlier`} disabled={!i || saving || catalogSaving || profileSaving} onClick={() => { const next = [...items]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; saveProfile(next); }}>↑</button><button className="link tiny" disabled={saving||catalogSaving||cartSaving||profileSaving} onClick={() => removeWish(w.id)}>Remove</button></div></WishCard>)}</div> : <div className="wish-empty"><span aria-hidden="true">♡</span><h3>A good surprise starts with a little hint.</h3><p>Choose a gift from the ideas above, or add a link from any store.</p><button className="btn small" onClick={showIdeas}>Find my first wish →</button></div>}
       <p className="tiny muted">{items.length}/{MAX_WISHES} wishes · Reservations for individual gifts stay hidden from you, so the surprise stays intact. {AMAZON_DISCLOSURE} Hatpull may also earn a commission from eBay purchases.</p>
       {Object.values(products).some(p=>p.provider!=="ebay") && <AmazonPriceDetails/>}
@@ -189,7 +188,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
           : <p className="muted small">No questions yet. People can ask you things anonymously, like your size or favorite color.</p>}
       </div>}
       </div>
-      {selection && <WishComposer key={selection.id || "new"} initial={selection} group={g} saving={saving || listSaving || quickSaving || catalogSaving || profileSaving} onSave={saveWish} onClose={() => setSelection(null)}/>}
+      {selection && <WishComposer key={selection.id || "new"} initial={selection} group={g} saving={saving || quickSaving || catalogSaving || profileSaving} onSave={saveWish} onClose={() => setSelection(null)}/>}
     </></GiftListCartProvider>
   );
 }

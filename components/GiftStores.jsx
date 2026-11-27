@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import EbayGiftCatalog from './EbayGiftCatalog';
 import EbayStorePreview from './EbayStorePreview';
 import StoreIdeaPreview from './StoreIdeaPreview';
+import AmazonProductSetup from './AmazonProductSetup';
 import GiftPreferencePage from './GiftPreferencePage';
 import { cleanGiftPreferences, giftPreferencesFromProfile, giftSearchQuery, giftPreferenceChips } from '@/lib/gift-preferences.mjs';
 import { AMAZON_DISCLOSURE, AFF_REL, amazonUrl } from '@/lib/core';
@@ -11,7 +12,7 @@ import { GiftListButton, useGiftListCart } from './GiftListCart';
 
 const shops = [
   { id: 'ebay', name: 'eBay', label: 'Search & save right here', description: 'Discover real finds, see prices and add gifts to your list in one tap.', art: ['tech','games','coffee'], action: 'Shop eBay' },
-  { id: 'amazon', name: 'Amazon', label: 'Browse gifts on Amazon', description: 'Go straight to Amazon to explore gifts for your preferences and budget. Opens in a new tab.', art: ['cozy','coffee','books'], action: 'Shop Amazon' },
+  { id: 'amazon', name: 'Amazon', label: 'Browse gifts on Amazon', description: 'Browse Amazon, copy a product link, then paste it into your Hatpull gift list.', art: ['cozy','coffee','books'], action: 'Shop Amazon' },
 ];
 
 function StoreLogo({store}) {
@@ -20,7 +21,7 @@ function StoreLogo({store}) {
     : <img className="shop-logo shop-logo-amazon" src="/stores/amazon-available-white.png" alt="Available at Amazon" width="1500" height="723"/>;
 }
 
-export default function GiftStores({compact=false,target,budget,currency,disabled,onBusy,onSaved,amazonPanel,contextPanel,profile,showPreferences=true,selectionDisabled=false,store:controlledStore,onStoreChange,preferenceStep:controlledPreferenceStep,onPreferenceStepChange}) {
+export default function GiftStores({compact=false,target,budget,currency,disabled,onBusy,onSaved,contextPanel,profile,showPreferences=true,selectionDisabled=false,store:controlledStore,onStoreChange,preferenceStep:controlledPreferenceStep,onPreferenceStepChange}) {
   const cart=useGiftListCart(), baseProfile=profile??cart?.profile;
   const basePreferences=giftPreferencesFromProfile(baseProfile);
   const preferenceContext=JSON.stringify([target?.gid,target?.mid,basePreferences]);
@@ -45,9 +46,9 @@ export default function GiftStores({compact=false,target,budget,currency,disable
   const amazonQuery=giftSearchQuery('gift ideas',{...preferences,interests:preferences.interests.slice(0,1)});
   const amazonHref=amazonUrl(amazonQuery,0,(!currency||currency==='$')?positiveMoney(budget):0);
   const previewsLoading=disabled||cart?.contextLoading||(!!target&&profile===undefined&&!cart?.profileReady);
-  const [localStore,setLocalStore]=useState(null),[busy,setBusy]=useState(false),[visited,setVisited]=useState({}),[amazonListOpened,setAmazonListOpened]=useState(false);
+  const [localStore,setLocalStore]=useState(null),[busy,setBusy]=useState(false),[visited,setVisited]=useState({});
   const store=controlledStore===undefined?localStore:controlledStore;
-  const amazonLinkProps={href:busy||selectionDisabled?undefined:amazonHref,target:'_blank',rel:AFF_REL,role:'link','aria-disabled':busy||selectionDisabled||undefined};
+  const amazonLinkProps={href:busy||selectionDisabled?undefined:amazonHref,target:'_blank',rel:AFF_REL,role:'link','aria-disabled':busy||selectionDisabled||undefined,onClick:()=>choose('amazon')};
   const id=useId(), heading=useRef(null), shopButtons=useRef({}), focusDestination=useRef(null);
   const working=useCallback(value=>{setBusy(value);onBusy?.(value);},[onBusy]);
   function choose(next) {
@@ -82,12 +83,12 @@ export default function GiftStores({compact=false,target,budget,currency,disable
     </section>}
     {store && <div className="shop-navigation">
       <button type="button" className="shop-back" disabled={busy||selectionDisabled} onClick={()=>choose(null)}>← All shops</button>
-      <div className="shop-selected-title"><h2 ref={heading} tabIndex={-1} aria-label={`${store==='ebay'?'eBay':'Amazon'} gift finds`}><StoreLogo store={store}/></h2><p>{store==='ebay'?'Search eBay listings. Save favorites to Hatpull.':'Browse on Amazon. Keep your wish-list link in Hatpull.'}</p></div>
-      <a className="shop-switch" {...amazonLinkProps}>Shop Amazon ↗</a>
+      <div className="shop-selected-title"><h2 ref={heading} tabIndex={-1} aria-label={`${store==='ebay'?'eBay':'Amazon'} gift finds`}><StoreLogo store={store}/></h2><p>{store==='ebay'?'Search eBay listings. Save favorites to Hatpull.':'Browse on Amazon. Paste each product into your Hatpull gift list.'}</p></div>
+      <nav className="shop-store-tabs" aria-label="Gift stores"><button type="button" className={store==='ebay'?'selected':''} aria-current={store==='ebay'?'page':undefined} disabled={busy||selectionDisabled} onClick={()=>choose('ebay')}>eBay</button><a className={store==='amazon'?'selected amazon-tab':'amazon-tab'} aria-current={store==='amazon'?'page':undefined} {...amazonLinkProps}>Amazon ↗</a></nav>
     </div>}
     {contextPanel && !preferenceStep && (compact?<details className="reference-finder-context"><summary>Choose a wish list to save gifts</summary>{contextPanel}</details>:<div className="shop-context">{contextPanel}</div>)}
     {(visited.ebay||store==='ebay') && <div hidden={store!=='ebay'}><EbayGiftCatalog compact={compact} onWizard={()=>changePreferenceStep(true)} onChooseShop={()=>choose(null)} target={target} budget={budget} currency={currency} profile={browsingProfile} showPreferences={showPreferences} onPreferencesChange={updatePreferences} disabled={disabled} active={!preferenceStep&&store==='ebay'} onBusy={working} onSaved={onSaved}/></div>}
-    {amazonPanel && <details className="shop-amazon-list" onToggle={e=>{if(e.currentTarget.open)setAmazonListOpened(true);}}><summary>Already have an Amazon wish list?</summary>{amazonListOpened&&<div className="store-amazon-panel">{amazonPanel}</div>}</details>}
+    {store==='amazon'&&<AmazonProductSetup href={amazonHref} target={target} disabled={disabled} onBusy={working} onSaved={onSaved}/>}
     {store!=='ebay' && <p className="shop-trademark">Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>}
     </div>}
   </div>;

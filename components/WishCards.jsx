@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { ProductPicture, ProductPrice, useGiftProducts } from "./GiftProducts";
-import { AFF_REL, amazonUrl, cleanUserLink, money, rid } from "@/lib/core";
+import { AFF_REL, amazonUrl, money, rid } from "@/lib/core";
 import { normalizeWish, positiveMoney, productAsin, productUrl, safeGiftUrl } from "@/lib/gifts.mjs";
 import { giftFromInput } from "@/lib/gift-intake.mjs";
 import { ebayItemId } from "@/lib/ebay-products.mjs";
+import { amazonGiftHref, amazonLinkKind } from '@/lib/amazon-links.mjs';
 import { amazonWishListUrl } from "@/lib/amazon-wish-list.mjs";
 
 // Older saves used first-person titles ("My Amazon wish list"), which read oddly to the gift-giver.
@@ -19,7 +20,8 @@ export function WishCard({ wish: w, group: g, product, reserved, children }) {
   const ebay = ebayItemId(w.u), catalogItem = !!(w.a || ebay);
   const usd = !g.cur || g.cur === "$", cap = positiveMoney(g.budget);
   const search = !w.u && w.q ? amazonUrl(w.q, 0, usd ? cap : 0) : "";
-  const url = fresh?.url || (w.a ? productUrl(w.a, process.env.NEXT_PUBLIC_AMAZON_TAG) : cleanUserLink(safeGiftUrl(w.u))) || search;
+  const amazon = !!amazonLinkKind(w.u) || !!w.a;
+  const url = amazon ? amazonGiftHref(w.u || productUrl(w.a), process.env.NEXT_PUBLIC_AMAZON_TAG) : fresh?.url || safeGiftUrl(w.u) || search;
   const amount = catalogItem ? (usd ? fresh?.price : null) : positiveMoney(w.p);
   return <article className={`product-card wish-card ${reserved ? "reserved" : ""}`}>
     <div className="product-visual"><ProductPicture product={fresh} art={w.art}/>{w.priority === "1" && <span className="favorite-label">♥ Most wanted</span>}{!fresh?.image && <span className="illustration-label">Illustration</span>}</div>
@@ -29,7 +31,7 @@ export function WishCard({ wish: w, group: g, product, reserved, children }) {
       {cap && amount > 0 && <span className={`wish-budget ${amount <= cap ? "" : "over"}`}>{amount <= cap ? "Within group budget" : "Above group budget"}{!catalogItem ? " · estimate" : ""}</span>}
       {(w.size || w.color) && <dl className="wish-options">{w.size && <div><dt>Size</dt><dd>{w.size}</dd></div>}{w.color && <div><dt>Color</dt><dd>{w.color}</dd></div>}</dl>}
       {w.n && <p className="wish-note">“{w.n}”</p>}
-      {url && <a className="product-shop" href={url} target="_blank" rel={catalogItem || search ? AFF_REL : "noopener noreferrer nofollow"}>{search ? (cap && usd ? `Find options under $${cap} on Amazon` : "Find options on Amazon") : ebay ? "View exact gift on eBay" : w.a ? "View exact gift on Amazon" : onAmazon(url) ? "View gift on Amazon" : "View gift at store"} ↗</a>}
+      {url && <a className="product-shop" href={url} target="_blank" rel={amazon || catalogItem || search ? AFF_REL : "noopener noreferrer nofollow"}>{search ? (cap && usd ? `Find options under $${cap} on Amazon` : "Find options on Amazon") : ebay ? "View exact gift on eBay" : amazon ? "View & buy on Amazon" : onAmazon(url) ? "View gift on Amazon" : "View gift at store"} ↗</a>}
       <div className="wish-actions">{children}</div>
     </div>
   </article>;
@@ -51,7 +53,7 @@ export function WishComposer({ initial, group, saving, onSave, onClose }) {
       if (form.p && !positiveMoney(form.p)) return setError("Enter an amount above zero, up to 10,000.");
       let fallback = '';
       if (!form.t.trim() && url) { try { fallback = giftFromInput(url).t; } catch (e) { return setError(e.message); } }
-      const wish = normalizeWish({ ...form, t: form.t.trim() || fallback, u: asin ? productUrl(asin) : url, a: asin });
+      const wish = normalizeWish({ ...form, t: form.t.trim() || fallback, u: url || productUrl(asin), a: asin });
       if (!wish.t) return setError("Give this wish a name.");
       const result = await onSave(wish); if (typeof result === "string") setError(result);
     }}>

@@ -526,3 +526,22 @@ html.xmas-on body:has(.journey-surface){--paper:#faf7ef;--card:#fffefa;--ink:#17
 /* Bring gifts back from Amazon (save button + return prompt) */
 .bring-back{padding:26px;border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:16px;background:var(--card);gap:16px}.bring-back h3{font-size:clamp(22px,3vw,28px)}.bring-back .eyebrow{margin:0 0 8px}.bring-back p{margin:0}.bring-back-steps{display:grid;gap:16px;margin:0;padding-left:24px;font-size:14px}.bring-back-steps li::marker{color:var(--pine);font-weight:700}.bring-back-steps li>span{display:block;color:var(--muted);margin-top:4px}.bring-back-drag{display:block!important;margin:10px 0 6px!important}.save-button-chip{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:var(--pine);color:#fff!important;font-weight:700;text-decoration:none;cursor:grab;box-shadow:0 2px 0 rgba(0,0,0,.15)}.save-button-chip:active{cursor:grabbing}.bring-back>.link{align-self:flex-start}.store-return .quick-wish{padding:0;border:0;background:transparent}.store-return h2{font-size:26px}.store-return .eyebrow{margin:0 0 8px}
 @media(max-width:700px){.bring-back{padding:20px}}
+
+/* Product-link shopping: shared cart, with explicit retailer destinations. */
+.shop-store-tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.shop-store-tabs button,.shop-store-tabs a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 24px;border:1px solid #cbd5d0;border-radius:999px;font-weight:800;background:white;color:#174e3f;text-decoration:none}
+.shop-store-tabs .selected{background:#174e3f;color:white;border-color:#174e3f}
+.shop-store-tabs .amazon-tab{background:#ffdf40;color:#182a34;border-color:#ffdf40}
+.shop-store-tabs .amazon-tab.selected{box-shadow:0 0 0 3px #182a34}
+.amazon-product-setup{margin:24px;max-width:880px}
+.amazon-product-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-left:24px}
+.amazon-product-steps li{padding:8px 8px 8px 0}
+.amazon-product-steps b,.amazon-product-steps span{display:block}
+.amazon-product-steps span{font-size:.9rem;line-height:1.5;margin-top:6px;color:#53645c}
+.gift-cart-paste{padding:18px;border:1px solid #dce4df;border-radius:16px;background:#f6f8f5;margin:16px 0}
+.gift-cart-paste h3{margin:0 0 10px}
+@media(max-width:640px){.amazon-product-setup{margin:12px}.amazon-product-steps{grid-template-columns:1fr;gap:4px}.shop-store-tabs{width:100%}.shop-store-tabs button,.shop-store-tabs a{flex:1;padding:10px 16px}}
+.reference-gift-finder .shop-navigation{display:flex;padding:0 0 18px;border:0}
+.reference-gift-finder .shop-navigation .shop-back,.reference-gift-finder .shop-selected-title{display:none}
+.reference-gift-finder .shop-store-tabs{width:100%}
+.reference-gift-finder .shop-store-tabs button,.reference-gift-finder .shop-store-tabs a{flex:1}

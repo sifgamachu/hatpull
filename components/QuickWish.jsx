@@ -10,7 +10,7 @@ import { giftFromInput } from '@/lib/gift-intake.mjs';
 export default function QuickWish({ target, initial, onSaved, onBusy, disabled = false, source = 'paste', bare = false, popup = false }) {
   const cart = useGiftListCart();
   const inputId = useId(), inputRef = useRef(null), writing = useRef(false);
-  const [value, setValue] = useState(initial?.u || ''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState(null);
+  const [value, setValue] = useState(initial?.u || ''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState(null), [name,setName] = useState('');
   const ready = !!target?.mid && !disabled;
   useEffect(() => { onBusy?.(busy); return () => onBusy?.(false); }, [busy, onBusy]);
   useEffect(() => { setSaved(null); setError(''); }, [target?.gid, target?.mid]);
@@ -18,12 +18,12 @@ export default function QuickWish({ target, initial, onSaved, onBusy, disabled =
     if (!ready || writing.current) return;
     writing.current = true; setBusy(true); setError(''); setSaved(null);
     try {
-      const wish = giftFromInput(shared && initial && text === initial.u ? { url: text, title: initial.t } : text, rid(6));
+      const wish = giftFromInput({ text, title: name.trim() || (shared && initial && text === initial.u ? initial.t : '') }, rid(6));
       const tokens = getG(target.gid);
       const result = await rpc('hp_add_wish', { p_gid: target.gid, p_mtok: tokens?.mtok || null, p_target: target.mid, p_wish: wish, p_source: shared && initial && text === initial.u ? source : (source === 'return' ? 'return' : 'paste') });
       cart?.saved(result);
       try { localStorage.setItem('hatpull.gift-saved', String(Date.now())); } catch {}
-      setValue(''); setSaved({ ...result, target }); await onSaved?.(result);
+      setValue(''); setName(''); setSaved({ ...result, target }); await onSaved?.(result);
     } catch (e) {
       setError(/forbidden/.test(e.message) ? 'Open your participant invitation or sign in again to save to this wish list.' : /wish_list_full|too large/.test(e.message) ? 'Your wish list is full. Remove a gift or shorten a few notes first.' : /fetch|network|timeout|failed|Request/i.test(e.message) ? 'Couldn’t save yet. Your link is kept here. Try again.' : e.message);
     } finally { writing.current = false; setBusy(false); }
@@ -44,6 +44,7 @@ export default function QuickWish({ target, initial, onSaved, onBusy, disabled =
     <form className="stack" onSubmit={e => { e.preventDefault(); save(value, true); }}>
       {!value && <button type="button" className="btn" disabled={!ready || busy} onClick={pasteAndSave}>{busy ? 'Saving…' : 'Paste & save gift'}</button>}
       <div><label htmlFor={inputId}>{value ? 'Product link or shared text' : 'Or paste a product link here'}</label><textarea ref={inputRef} id={inputId} rows={2} maxLength={8192} value={value} onChange={e => { setValue(e.target.value); setError(''); setSaved(null); }} placeholder="Amazon Share link, product URL, or a link from any store" disabled={busy}/></div>
+      {value && <label htmlFor={inputId+'-name'}>Gift name <span className="muted">(optional)</span><input id={inputId+'-name'} value={name} maxLength={120} onChange={e=>setName(e.target.value)} disabled={busy} placeholder="e.g. Blue insulated coffee mug"/></label>}
       {value && <button className="btn" type="submit" disabled={!ready || busy}>{busy ? 'Saving…' : 'Save gift to my wish list'}</button>}
     </form>
     {disabled && target?.mid && <p className="small muted" role="status">Saving your changes…</p>}
