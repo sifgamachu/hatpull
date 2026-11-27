@@ -9,6 +9,7 @@ import { toast } from "@/lib/ui";
 import Festive from "./Festive";
 import { Sheet } from "./bits";
 import SignIn from "./SignIn";
+import InvitationAppCard from "./InvitationAppCard";
 
 import {JourneyHeading} from './JourneyUI';
 
@@ -48,10 +49,11 @@ export default function Join({ code }) {
     <div className="journey-surface join-page narrow stack">
       <Festive on={xm}/>
       <JourneyHeading eyebrow="You’re invited" title={info.name}><p>{[info.date&&fmtDate(info.date),info.budget&&money(info.cur,info.budget)+' per gift'].filter(Boolean).join(' · ')}</p></JourneyHeading>
+      <InvitationAppCard code={code} />
       <ol className="join-steps" aria-label="Joining your celebration"><li aria-current="step"><span>1</span>Choose your name</li><li><span>2</span>Make your wish list</li><li><span>3</span>{info.mode==='draw'?'Reveal your match':'Explore wishes'}</li></ol>
       <div className="panel stack">
         {!xm && <p className="eyebrow">{info.occasion || "Celebration"}</p>}
-        <h2>Which one is you?</h2>
+        <h2 id="choose-your-name" tabIndex={-1}>Which one is you?</h2>
         <p className="muted">{info.org_name} invited you to <b>{info.name}</b>{info.date ? ` on ${fmtDate(info.date, { month: "long", day: "numeric" })}` : ""}. Pick your name. Each name can only be picked once.</p>
         <div className="optlist">{ppl.map(m => <button key={m.id} className="opt" disabled={m.claimed && !m.protected} onClick={() => m.protected && !m.mine ? setSignIn(m) : setPick(m)}><span>{m.name}</span><span className={`pill ${m.claimed && !m.protected ? "" : "ok"}`}>{m.mine ? "You" : m.protected ? "🔒 Sign in" : m.claimed ? "Joined" : "Pick"}</span></button>)}</div>
         <p className="muted small">Not on the list? Ask {info.org_name} to add you.</p>

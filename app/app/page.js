@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APP_STORE_ID, APP_STORE_URL } from "@/lib/app-links";
+import { APP_STORE_ID, APP_STORE_URL, APP_STORE_REVIEW_URL } from "@/lib/app-links";
 import { siteIdentity } from "@/lib/search";
 import styles from "./page.module.css";
 
@@ -56,6 +56,7 @@ export default function AppPage() {
       </ul>
       <p>Hatpull is a product of Teregna LLC. Drawing names and sharing wish lists are free. Product purchases happen at the retailer, and Hatpull may earn affiliate commissions from qualifying purchases.</p>
       <p><Link href="/how-it-works">See how Hatpull works</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></p>
+      <p>Already use the Hatpull app? <a href={APP_STORE_REVIEW_URL}>Share an honest rating or review on the App Store</a>.</p>
     </section>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
       "@context": "https://schema.org",
