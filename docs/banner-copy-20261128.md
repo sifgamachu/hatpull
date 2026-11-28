@@ -2,7 +2,7 @@
 
 The dismissible bottom download bar now says “Download the app” and “Everything you need for Secret Santa.” Its blue pill uses uppercase DOWNLOAD. It retains the direct Hatpull US App Store destination, invitation opening, session dismissal, safe-area spacing, Android/standalone exclusions, and hiding during input focus or modal dialogs. No native binary or review prompts change.
 
-The Black Friday strip remains above the header and keeps its November 30 expiry. It now includes separate tagged destinations for the sale, regular Prime trial, and Prime for Young Adults. Copy distinguishes the regular 30-day trial from the 50% young-adult membership discount. A visible note states US eligibility, paid renewal after a trial, and affiliate links. Every external link retains sponsored/nofollow/noopener attributes through AFF_REL.
+The Black Friday strip remains above the header and keeps its November 30 expiry. It now includes separate tagged destinations for the sale, regular Prime trial, and Prime for Young Adults. Copy distinguishes the regular 30-day trial from the 50% young-adult membership discount. A visible note states US eligibility, paid renewal after a trial, and affiliate links. Every external link retains sponsored/noopener attributes through AFF_REL.
 
 Official sources checked November 28, 2026:
 - Sale through November 30: https://www.aboutamazon.com/news/retail/amazon-black-friday-cyber-monday-deals-2026
