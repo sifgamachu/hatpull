@@ -25,11 +25,13 @@ export default function DrawPreview() {
     <section className="section draw-preview" id="try-a-draw" aria-labelledby="draw-preview-title">
       <div className="draw-preview-intro">
         <p className="eyebrow">Try it before you start</p>
-        <h2 id="draw-preview-title">See the draw. Meet your match. Open their wishes.</h2>
-        <p>Try a fictional four-person exchange as Sam. Sam and Alex are a couple, so they cannot draw each other.</p>
+        <h2 id="draw-preview-title">A little taste of the surprise.</h2>
+        <p>You’re Sam in this sample exchange. Reveal your match, then peek at their wish list.</p>
+        <details className="draw-preview-details"><summary>Meet the sample group</summary>
         <ul className="draw-preview-people" aria-label="Sample participants">{PEOPLE.map(name => <li key={name}>{name}{name === "Sam" && <span> · you in this demo</span>}</li>)}</ul>
-        <p className="small muted">Sample only. No sign-in needed and no celebration is created.</p>
+        <p className="small muted">Fictional names. No sign-in or real celebration needed. Sam and Alex are excluded from drawing each other.</p>
         <Link className="link" href="/how-it-works">Read the full setup guide</Link>
+        </details>
       </div>
       <div className="draw-preview-card">
         <p className="eyebrow">Sample celebration · $25 budget</p>
@@ -37,7 +39,7 @@ export default function DrawPreview() {
           {recipient ? <><p>Sam is getting a gift for</p><strong>{recipient}</strong><p className="small">Your match is someone else, and the couple exclusion is respected.</p></> : <><span className="draw-preview-gift" aria-hidden="true">🎁</span><p>Your sample match is ready to reveal.</p></>}
         </div>
         {error && <p className="note err" role="alert">{error}</p>}
-        {!recipient ? <button className="btn" type="button" onClick={reveal}>Reveal my sample match</button> : <>
+        {!recipient ? <button className="btn" type="button" onClick={reveal}>Try the surprise</button> : <>
           <button className="btn ghost" type="button" aria-expanded={showWishes} aria-controls="sample-wishes" onClick={() => setShowWishes(v => !v)}>{showWishes ? "Hide" : "Open"} {recipient}’s sample wish list</button>
           <div id="sample-wishes" hidden={!showWishes}>
             <ul className="draw-preview-wishes">{(WISHES[recipient] || []).map(([name, note]) => <li key={name}><strong>{name}</strong><span>{note}</span></li>)}</ul>

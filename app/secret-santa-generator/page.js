@@ -1,3 +1,7 @@
+import Image from "next/image";
+import LandingSteps from "@/components/LandingSteps";
+import { APP_STORE_URL } from "@/lib/app-links";
+import "./landing.css";
 import StartHero from '@/components/StartHero';
 import AppDownloadBanner from '@/components/AppDownloadBanner';
 import { siteIdentity } from "@/lib/search";
@@ -26,70 +30,43 @@ const FAQ = [
   ["Can I stop couples from drawing each other?", "Yes. With at least four people, add exclusions for couples, siblings, housemates, or anyone who drew each other last year."],
   ["Does everyone need an account?", "The organizer signs in with Google or email to create and manage the celebration. Participants can join with the invitation link and pick their name without an account."],
   ["Can the organizer see who drew whom?", "Not while the exchange is running. The organizer can view the full results after the celebration date, so you can set exclusions to avoid the same matches next year."],
-  ["How do wish lists work?", "Open your participant invitation or sign in, then choose your celebration in Gift Finder. Save eBay products directly, link an Amazon wish list once, or add a gift link from another store. Your gift-giver opens your list from the celebration and can reserve individual gifts without showing you the reservation."],
+  ["How do wish lists work?", "Open your participant invitation or sign in, then choose your celebration in Gift Finder. Save eBay products directly, paste an Amazon product link, or add a gift link from another store. Add size or color preferences so your gift-giver knows what to choose. Your gift-giver opens your list from the celebration and can reserve individual gifts without showing you the reservation."],
   ["Is it free?", "Yes. Drawing names, wish lists and invitations are all free."],
 ];
 
 export default function SantaLanding() {
   const upcoming = upcomingOccasions().slice(0, 3);
   return (
-    <div className="page journey-surface">
+    <div className="page journey-surface landing-page">
       <Festive />
       <AppDownloadBanner />
       <StartHero/>
 
-      <section className="section" aria-labelledby="start-choice-title">
-        <h2 id="start-choice-title">What would you like to do?</h2>
-        <div className="start-choices">
-          <Link className="start-choice" href="/new?occ=0"><span className="start-choice-icon" aria-hidden="true">🎩</span><h3>Organize a Secret Santa</h3><p>Draw names for 3–200 people, set a budget and keep couples apart.</p><span className="start-choice-action">Start a name draw <span aria-hidden="true">→</span></span></Link>
-          <Link className="start-choice" href="/new?mode=wish"><span className="start-choice-icon" aria-hidden="true">🎁</span><h3>Share wish lists</h3><p>Create a group for birthdays or any occasion. Share wishes without drawing names.</p><span className="start-choice-action">Start a wish-list group <span aria-hidden="true">→</span></span></Link>
-          <Link className="start-choice" href="/gift-finder"><span className="start-choice-icon" aria-hidden="true">🛍️</span><h3>Find a gift</h3><p>Explore eBay gifts in your budget or browse Amazon. You can browse before joining a group.</p><span className="start-choice-action">Open Gift Finder <span aria-hidden="true">→</span></span></Link>
-        </div>
-      </section>
-
-      <section className="section" id="how">
-        <h2>How it works</h2>
-        <div className="how">
-          <div><strong>Enter the names</strong>Grandma, the cousins, the whole office. Three or more.</div>
-          <div><strong>Add exclusions</strong>With four or more people, keep couples, siblings or housemates from drawing each other.</div>
-          <div><strong>Share one link</strong>Drop it in the family chat. Everyone picks their name and draws.</div>
-          <div><strong>Make wish lists</strong>Reserve gifts secretly so nobody wraps the same sweater twice.</div>
-        </div>
-      </section>
-
       <DrawPreview/>
+      <LandingSteps/>
 
-      <section className="section panel" aria-labelledby="hatpull-on-your-phone">
-        <h2 id="hatpull-on-your-phone">Your Secret Santa, wherever you are</h2>
-        <p style={{ margin: "12px 0 18px" }}>Use Hatpull on your phone, tablet or computer. The free iPhone and iPad app is available in the US App Store, and Android users can join from their browser.</p>
-        <Link className="btn ghost" href="/app">Get Hatpull on your device</Link>
+      <section className="section landing-gifts" aria-labelledby="landing-gifts-title">
+        <div className="landing-section-heading"><div><p className="eyebrow">A little inspiration goes a long way</p><h2 id="landing-gifts-title">Their wishes. Your perfect starting point.</h2></div><Link className="btn ghost" href="/gift-finder">Find a gift <span aria-hidden="true">→</span></Link></div>
+        <p>Keep gift ideas in one Hatpull wish list. Your Secret Santa opens it from their match and buys at the store.</p>
+        <div className="landing-store-grid">
+          <article><div className="landing-store-title"><span className="landing-ebay-mark"><img src="/stores/ebay.svg" alt="eBay" width="144" height="144"/></span><span>Search &amp; save</span></div><h3>Find it. Tap to save it.</h3><p>Browse eBay products and add a favorite straight to your list. USD item-price filters follow your budget; shipping and tax may be extra.</p></article>
+          <article><div className="landing-store-title"><strong className="landing-amazon-name">Amazon</strong><span>Browse &amp; paste</span></div><h3>Choose on Amazon. Save in Hatpull.</h3><ol><li>Browse Amazon from Gift Finder.</li><li>Copy the product’s link.</li><li>Paste it into Hatpull and add your size or color.</li></ol></article>
+        </div>
+        <p className="landing-store-note">Have a favorite somewhere else? Add a product link from any store. No browser extension needed.</p>
+        <Link className="link" href="/secret-santa-generator-with-wish-list">More about wish lists <span aria-hidden="true">→</span></Link>
       </section>
 
-      <section className="section">
-        <h2>Everything your gift exchange needs</h2>
-        <div className="feature-grid">
-          {[["🎩 Never draw yourself", "Valid draws never match a person with themselves. No awkward \"I got me.\""],
-            ["💑 Exclusions", "Keep couples, siblings and housemates apart, or avoid last year's matches."],
-            ["🔗 One invitation link", "Paste it in WhatsApp, a text or an email. Everyone picks their own name."],
-            ["🎁 Wish lists", "Add gifts with links and prices. Reserve a gift secretly so there are no duplicates."],
-            ["🤫 Anonymous questions", "Ask your person their size or favorite color without giving yourself away."],
-            ["🔴 Live draw", "Get everyone on a call and reveal names at the same moment."],
-            ["💸 Budget & date", "Everyone sees the spending limit and the countdown to the exchange."],
-            ["🧒 Kids' wish lists", "Parents can add a list for children who aren't drawing names."]].map(([t, d]) => (
-            <div className="panel" key={t}><h3>{t}</h3><p className="muted small">{d}</p></div>
-          ))}
-        </div>
+      <section className="section landing-native" aria-labelledby="hatpull-on-your-phone">
+        <div className="landing-native-image"><Image src="/app/hatpull-iphone.jpg" width={1206} height={2622} sizes="220px" alt="Hatpull’s iPhone app showing celebrations, wish lists, Gift Finder and Friends" /></div>
+        <div><p className="eyebrow">Bring the surprise with you</p><h2 id="hatpull-on-your-phone">Your celebration, in your pocket.</h2><p>Keep your match and wish lists close. Get the free Hatpull app for iPhone and iPad in the US App Store, or join in your browser on any device.</p><div className="row"><a className="btn" href={APP_STORE_URL}>Get the free iPhone app <span aria-hidden="true">↗</span></a><Link className="link" href="/app">App &amp; device details</Link></div></div>
       </section>
 
-      <section className="section">
-        <h2>Give your Secret Santa a wish list to shop from</h2>
-        <p>Choose your celebration in Gift Finder, then save gifts and add details such as size or color. Your gift-giver can open your wish list from their match.</p>
-        <div className="feature-grid">
-          <div className="panel"><h3>Save eBay gifts directly</h3><p>Search real products and add favorites to your Hatpull list. For US-dollar celebrations, item prices are filtered to your budget; allow for shipping and tax.</p></div>
-          <div className="panel"><h3>Link an Amazon wish list once</h3><p>Add a view-only Amazon list link, then keep choosing gifts on Amazon. Your gift-giver opens that same list. Amazon items stay on Amazon.</p></div>
-          <div className="panel"><h3>Add a gift from another store</h3><p>Save its product link and optional preferences. Reserving an individual gift in Hatpull helps the group avoid duplicate purchases; checkout happens at the store.</p></div>
+      <section className="section landing-other" aria-labelledby="start-choice-title">
+        <h2 id="start-choice-title">More ways to make someone’s day.</h2>
+        <div className="landing-other-grid">
+          <Link className="landing-other-card" href="/new?mode=wish"><span aria-hidden="true">♡</span><div><h3>Just sharing wishes?</h3><p>Create a wish-list group for birthdays, family or any occasion.</p><strong>Start a wish-list group →</strong></div></Link>
+          <Link className="landing-other-card" href="/gift-finder"><span aria-hidden="true">✦</span><div><h3>Looking for inspiration?</h3><p>Explore gift ideas before you join a celebration.</p><strong>Open Gift Finder →</strong></div></Link>
         </div>
-        <div className="row" style={{ marginTop: 20 }}><Link className="btn ghost" href="/gift-finder">Browse gifts for your budget</Link><Link className="link" href="/secret-santa-generator-with-wish-list">See how Secret Santa wish lists work</Link></div>
       </section>
 
       <section className="section">
@@ -104,21 +81,15 @@ export default function SantaLanding() {
         </div>
       </section>
 
-      <section className="section">
-        <h2>Pick the Secret Santa that fits your group</h2>
-        <div className="chip-links">
-          {LANDINGS.filter(l => l.group === "santa").map(l => <Link key={l.slug} href={`/${l.slug}`}>{l.nav}</Link>)}
-        </div>
-        <h2 style={{ marginTop: 28 }}>Gift exchanges all year</h2>
-        <div className="chip-links">
-          {LANDINGS.filter(l => l.group === "year").map(l => <Link key={l.slug} href={`/${l.slug}`}>{l.nav}</Link>)}
-        </div>
+      <section className="section landing-guides" aria-label="Secret Santa guides">
+        <details><summary>Secret Santa guides &amp; celebrations all year</summary>
+          <div className="chip-links">{LANDINGS.map(l => <Link key={l.slug} href={`/${l.slug}`}>{l.nav}</Link>)}</div>
+        </details>
       </section>
 
       <section className="section faq">
         <h2>Secret Santa questions</h2>
         <p>Planning your first exchange? Use our <Link href="/secret-santa-rules">Secret Santa rules, organizer checklist and invitation template</Link>.</p>
-        <p>Organizers sign in with Google or email to save and manage their celebrations across devices. Participant sign-in is optional and enables account access and reminders. <Link href="/how-it-works">Read the setup guide and troubleshooting tips</Link>.</p>
         {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
       </section>
 
