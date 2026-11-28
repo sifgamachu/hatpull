@@ -56,11 +56,11 @@ export default function AppDownloadBanner({ code }) {
       <button className={styles.close} type="button" aria-label="Dismiss app download banner" onClick={dismiss}>×</button>
       <img className={styles.icon} src="/icons/hatpull-192.png?v=20261113-redhat" width="48" height="48" alt="" />
       <div className={styles.copy}>
-        <strong>Download Hatpull</strong>
-        <p>Free · iPhone &amp; iPad · US</p>
+        <strong>Download the app</strong>
+        <p>Everything you need for Secret Santa.</p>
         {appleDevice && links && <a className={styles.open} href={links.native}>Open invitation in app</a>}
       </div>
-      <a className={styles.download} href={APP_STORE_URL} aria-label="Download Hatpull from the US App Store" title={links ? "After installing, reopen your invitation to join" : undefined}>Download</a>
+      <a className={styles.download} href={APP_STORE_URL} aria-label="Download Hatpull free from the US App Store for iPhone and iPad" title={links ? "After installing, reopen your invitation to join" : "Free for iPhone and iPad in the US App Store"}>Download</a>
     </aside>
     <div className={styles.spacer} style={{ height: `calc(${height + 16}px + env(safe-area-inset-bottom, 0px))` }} aria-hidden="true" />
   </>, document.body);

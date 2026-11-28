@@ -18,10 +18,20 @@ export default function SeasonalDealsBanner({ initiallyActive }) {
     return () => { if (timer !== null) clearTimeout(timer); document.removeEventListener("visibilitychange", refresh); };
   }, []);
   if (!active || !["/", "/secret-santa-generator", "/name-picker"].includes(path)) return null;
+  const tagged = (url) => amazonGiftHref(url, process.env.NEXT_PUBLIC_AMAZON_TAG);
+  const deals = tagged("https://www.amazon.com/blackfriday");
   return <aside className={styles.banner} aria-label="Amazon Black Friday deals">
-    <a className={styles.link} href={amazonGiftHref("https://www.amazon.com/blackfriday", process.env.NEXT_PUBLIC_AMAZON_TAG)} target="_blank" rel={AFF_REL}>
-      <span><strong>Black Friday deals through Nov. 30</strong><small>Browse gifts on Amazon <span aria-hidden="true">·</span> Affiliate link</small></span>
-      <span className={styles.arrow} aria-hidden="true">›</span>
-    </a>
+    <div className={styles.inner}>
+      <div className={styles.copy}>
+        <a className={styles.headline} href={deals} target="_blank" rel={AFF_REL}>Black Friday deals through Nov. 30</a>
+        <p className={styles.offers}>
+          <span>Prime: <a href={tagged("https://www.amazon.com/prime")} target="_blank" rel={AFF_REL}>30 days free*</a></span>
+          <span aria-hidden="true"> · </span>
+          <a href={tagged("https://www.amazon.com/youngadult")} target="_blank" rel={AFF_REL}>50% off ages 18–24*</a>
+        </p>
+        <p className={styles.terms}>*Eligible US customers. Trial renews paid. Affiliate links.</p>
+      </div>
+      <a className={styles.arrow} href={deals} target="_blank" rel={AFF_REL} aria-label="Shop Amazon Black Friday deals"><span aria-hidden="true">›</span></a>
+    </div>
   </aside>;
 }

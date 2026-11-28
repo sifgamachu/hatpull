@@ -24,9 +24,9 @@
 .icon { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 12px; }
 .copy { flex: 1; min-width: 0; }
 .copy strong { display: block; font-size: 17px; font-weight: 700; line-height: 1.2; }
-.copy p { margin: 3px 0 0; color: #62626a; font-size: 13px; line-height: 1.3; }
+.copy p { margin: 3px 0 0; color: #62626a; font-size: 14px; line-height: 1.3; text-wrap: pretty; }
 .open { display: inline-block; color: #075bd8; font-size: 12px; line-height: 1.5; text-underline-offset: 3px; padding-top: 4px; }
-.download { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: 999px; background: #0666ed; color: #fff; font-size: 14px; line-height: 1.3; font-weight: 700; text-decoration: none; }
+.download { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: 999px; background: #0666ed; color: #fff; font-size: 14px; line-height: 1.3; font-weight: 700; text-decoration: none; text-transform: uppercase; }
 .download:hover { background: #0759d0; }
 .banner a:focus-visible, .close:focus-visible { outline: 3px solid #075bd8; outline-offset: 3px; }
 .spacer { pointer-events: none; }
@@ -37,13 +37,13 @@
   .banner { gap: 8px; padding: 10px 10px 10px 2px; border-radius: 13px; }
   .icon { width: 42px; height: 42px; border-radius: 10px; }
   .copy strong { font-size: 15px; }
-  .copy p { font-size: 11px; }
+  .copy p { font-size: 12px; }
   .download { padding: 10px 14px; font-size: 12px; }
 }
 @media(max-width: 350px) {
   .banner { gap: 6px; padding-right: 8px; }
   .icon { width: 34px; height: 34px; }
-  .copy strong { font-size: 14px; }
+  .copy strong { font-size: 13px; }
   .download { padding-inline: 10px; }
 }
 @media print { .banner, .spacer { display: none; } }
