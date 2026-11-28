@@ -72,7 +72,7 @@ export default function Dashboard({ gid }) {
 
   const nextStep=celebrationNextStep(confirmed ? { ...state, me, members: visibleMembers } : state);
   return (
-    <div className="journey-surface celebration-page"><JourneyPaths active={g.mode==='wish'?'wish':'draw'}/>
+    <div className="journey-surface celebration-page"><JourneyPaths active="celebrations"/>
       <Festive on={xm}/>
       <JourneyHeading eyebrow={isDraw?'Your Secret Santa':'Your wish-list group'} title={g.name} action={adm?<Link className="btn" href={`/invite/${gid}`}>Invite people →</Link>:null}><p>{[g.date&&fmtDate(g.date),g.budget&&money(g.cur,g.budget)+' per gift',ppl.length+' people'].filter(Boolean).join(' · ')}</p></JourneyHeading>
       <CelebrationNav gid={gid} mid={me?.id} admin={adm}/>
@@ -128,7 +128,7 @@ export default function Dashboard({ gid }) {
               : <div className="stack" style={{ gap: 6, borderTop: "1px solid var(--line)", paddingTop: 12 }}><button className="btn small" onClick={startLive}>Start a live draw</button><p className="tiny muted">Get everyone on this page (on a call or in the same room), then start. The hat unlocks for everyone together. Each person pulls to reveal only their own match.</p></div>)}
           </div>
           <div className="panel stack" id="celebration-people">
-            <h3>Everyone’s wishes</h3>
+            <h3 tabIndex={-1}>Everyone’s wishes</h3>
             <p className="eyebrow">{isDraw ? "Members drawing names" : "Members"}</p>
             <div className="list">{ppl.map(m => <PersonRow key={m.id} gid={gid} g={g} m={m} me={me} xm={xm} />)}</div>
             {kids.length > 0 && <><p className="eyebrow" style={{ marginTop: 6 }}>Children's wish lists</p><div className="list">{kids.map(m => <PersonRow key={m.id} gid={gid} g={g} m={m} me={me} xm={xm} parent={state.members.find(x => x.id === m.parent_id)?.name} />)}</div></>}
@@ -142,7 +142,7 @@ export default function Dashboard({ gid }) {
             <div className="row">{g.exclusions?.length ? <ExclusionChips g={g} members={state.members} /> : <span className="muted small">No exclusions are set.</span>}</div>
           </div>}
           <div className="panel stack" id="celebration-messages">
-            <h3>Group messages</h3>
+            <h3 tabIndex={-1}>Group messages</h3>
             <p className="small muted">Send a message to everyone. Your name is shown with it.</p>
             {me && <form onSubmit={postMsg} className="row" style={{ flexWrap: "nowrap" }}><input value={msg} onChange={e => setMsg(e.target.value)} maxLength={500} placeholder="Write a message" aria-label="Message" /><button className="btn small" type="submit">Send</button></form>}
             <div className="stack" style={{ gap: 8 }}>

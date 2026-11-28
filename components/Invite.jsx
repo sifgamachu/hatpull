@@ -20,7 +20,7 @@ export default function Invite({ gid }) {
   return (
     <div className="journey-surface invite-page stack">
       <Festive on={isXmas(g)} />
-      <JourneyPaths active={g.mode==='wish'?'wish':'draw'}/>
+      <JourneyPaths active="celebrations"/>
       <JourneyHeading eyebrow="Your celebration is ready" title="Bring everyone together."><p>{g.name} is saved. {state.me?'Share one invitation, then start your own wish list.':'Share the invitation so everyone can join and add their wishes.'}</p></JourneyHeading>
       <CelebrationNav gid={gid} mid={state.me?.id} active="invite" admin/>
       <div className="invite-layout"><section className="panel stack invite-share">

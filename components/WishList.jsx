@@ -53,12 +53,12 @@ export default function WishList({ gid, mid }) {
   const collectionCount = [listCount && `${listCount} Amazon list${listCount === 1 ? "" : "s"}`, (giftCount || !listCount) && `${giftCount} gift${giftCount === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
 
   return (
-    <div className="journey-surface wishlist-page stack">{!personal&&<JourneyPaths active={g.mode==='wish'?'wish':'draw'}/>}
+    <div className="journey-surface wishlist-page stack"><JourneyPaths active="wishes"/>
       <Festive on={xm} />
       {xm&&<HolidayGiftBanner/>}
       <Link href={personal?'/wish-lists':`/g/${gid}`} className="link crumb">← {personal?'My wish lists':g.name}</Link>
       <JourneyHeading eyebrow={mineList?'A few hints for a lovely surprise':iDrew?'Your drawn name':'Shared with your celebration'} title={personal?g.name:mineList?(m.kid?`${m.name}’s wish list`:'My wish list'):`${m.name}’s wish list`}><p>{collectionCount}{g.budget?` · ${money(g.cur,g.budget)} celebration budget`:''}</p></JourneyHeading>
-      {!personal&&<CelebrationNav gid={gid} mid={me?.id} active={mineList?'wishes':'recipient'} admin={state.is_admin}/>}
+      {!personal&&<CelebrationNav gid={gid} mid={me?.id} active={mineList?'wishes':'people'} admin={state.is_admin}/>}
       {iDrew && <div className="note">{xm ? `🎅 You're ${m.name}'s Secret Santa.` : `You drew ${m.name}.`} {listCount > 0 ? (giftCount > 0 ? "Open their Amazon wish list or reserve an individual gift below." : "Open their Amazon wish list to choose a gift.") : `Reserve a gift so nobody else buys the same thing. ${m.name} won't see it.`}</div>}
       {mineList ? <Editor key={m.id} gid={gid} g={g} m={m} prof={prof} items={items} setDraft={setDraft} tokens={tokens} reload={reload} xm={xm} questions={viewState.questions.filter(q => q.to === m.id)} />
         : <Viewer gid={gid} g={g} m={m} me={me} prof={prof} items={items} state={viewState} tokens={tokens} reload={reload} xm={xm} />}

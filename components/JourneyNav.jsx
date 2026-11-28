@@ -9,7 +9,7 @@ export default function JourneyNav({ active, label, children }) {
   useEffect(() => {
     const nav = ref.current;
     const revealCurrent = () => {
-      const current = nav?.querySelector('[aria-current="page"]');
+      const current = nav?.querySelector('[aria-current]:not([aria-current="false"])');
       if (!current || nav.scrollWidth <= nav.clientWidth) return;
       const left = current.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
       nav.scrollTo({ left: Math.max(0, left - 8), behavior: "instant" });

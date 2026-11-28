@@ -59,7 +59,7 @@ html:root body:has(.journey-surface) .garland{display:none}
 html:root body:has(.journey-surface) .journey-heading{border:0;background:#fff;border-radius:20px;padding:26px;margin-bottom:24px}
 html:root body:has(.journey-surface) .holiday-heading-note{display:none}
 html:root body:has(.journey-surface) .journey-nav{background:#fff;border:0;border-radius:12px;padding:8px}
-html:root body:has(.journey-surface) .journey-nav a[aria-current=page]{background:#246bfe;color:#fff}
+html:root body:has(.journey-surface) .journey-nav a[aria-current]:not([aria-current=false]){background:#246bfe;color:#fff}
 html:root body:has(.journey-surface) .journey-next,html:root body:has(.journey-surface) .setup-organizer{background:#eff3ff;border-color:#d6e2fa}
 html:root body:has(.journey-surface) .setup-layout{grid-template-columns:330px minmax(0,560px);justify-content:center;gap:48px}
 html:root body:has(.journey-surface) .setup-sidebar h1{color:#292929}
@@ -83,11 +83,11 @@ html:root body:has(.journey-surface) .gift-list-dock .gift-list-button{backgroun
 
 /* Keep all three entry paths visible, with a clear current-path highlight. */
 .journey-paths{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 24px}
-.journey-paths a{display:flex;align-items:center;gap:9px;padding:11px 16px;min-height:44px;border:1px solid #d3dcf2;border-radius:10px;background:#fff;color:#075bd8;text-decoration:none;font-weight:650;font-size:14px}
+.journey-paths a{display:flex;align-items:center;gap:9px;padding:11px 16px;min-height:44px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#385277;text-decoration:none;font-weight:650;font-size:14px}
 .journey-paths a>span{color:#ed101b;font-weight:800;font-size:18px}
 .journey-paths a:hover{background:#eff4ff;border-color:#246bfe}
-.journey-paths a[aria-current=page]{background:#246bfe;border-color:#246bfe;color:#fff;box-shadow:0 3px 10px #246bfe25}
-.journey-paths a[aria-current=page]>span{color:#fff}
+.journey-paths a[aria-current]:not([aria-current=false]){background:transparent;border-color:#246bfe;color:#075bd8;box-shadow:none}
+.journey-paths a[aria-current]:not([aria-current=false])>span{color:#fff}
 html:root body:has(.journey-surface) .setup-page{padding-top:0}
 html:root body:has(.journey-surface) .setup-sidebar{position:sticky;top:16px}
 html:root body:has(.journey-surface) .setup-sidebar>.eyebrow{margin-top:22px}
@@ -112,7 +112,7 @@ html:root body:has(.journey-surface) .setup-date-options .setup-option[aria-pres
 .gift-browse-now:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:700px){.journey-paths{justify-content:center;gap:6px;margin-bottom:20px}.journey-paths a{padding:9px 10px;gap:5px;font-size:12px;flex:1;justify-content:center;white-space:nowrap}html:root body:has(.journey-surface) .setup-sidebar{position:static}.gift-journey-progress{gap:13px;padding:12px 10px;width:100%;font-size:11px}.gift-journey-progress li{gap:5px}.gift-journey-progress li>span{width:23px;height:23px}}
 
-.journey-paths{position:sticky;top:8px;z-index:12;width:fit-content;margin-left:auto}
+.journey-paths{position:static;width:fit-content;margin-left:auto}
 .shop-lobby-intro h2,.shop-selected-title h2{scroll-margin-top:90px}
 html:root body:has(.journey-surface) .setup-mobile-progress{display:block;font-size:13px;color:#075bd8;font-weight:600}
 html:root body:has(.journey-surface) .setup-mobile-progress .progress{height:4px;margin:0;background:#e3ebfb}
