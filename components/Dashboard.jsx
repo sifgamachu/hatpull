@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useGroup } from "@/lib/useGroup";
 import { rpc, sb } from "@/lib/db";
 import { getG, delG } from "@/lib/store";
 import { isXmas, fmtDate, daysUntil, daysLeftText, money, CURRENCIES, inviteText } from "@/lib/core";
-import { toast, copy, burst } from "@/lib/ui";
+import { toast, copy } from "@/lib/ui";
 import Festive from "./Festive";
 import { Ornament, WishBar, Sheet } from "./bits";
 import { ExclusionGrid } from "./Wizard";
@@ -15,17 +15,16 @@ import { GOOGLE_CLIENT_ID, EMAIL_SIGNIN } from "@/lib/auth";
 import {CelebrationNav,JourneyHeading,JourneyPaths} from './JourneyUI';
 import {celebrationNextStep} from '@/lib/celebration-journey.mjs';
 import {confirmedReveal} from '@/lib/reveal-receipt.mjs';
+import {verifiedReveal} from '@/lib/reveal-sequence.mjs';
+import SecretSantaReveal from './SecretSantaReveal';
 const SIGNIN_ON = !!(GOOGLE_CLIENT_ID || EMAIL_SIGNIN);
 
 export default function Dashboard({ gid }) {
   const { state, error, tokens, reload } = useGroup(gid);
   const [sheet, setSheet] = useState(null);
-  const [anim, setAnim] = useState(null); // name shown while spinning
   const [revealReceipt, setRevealReceipt] = useState(null);
-  const revealing = useRef(false);
   const [msg, setMsg] = useState("");
   const [results, setResults] = useState(null);
-  const firedLive = useRef(false);
   const [now, setNow] = useState(Date.now());
   const liveSoon = !!state?.group?.live_at && Math.abs(new Date(state.group.live_at).getTime() - Date.now()) < 180000;
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), liveSoon ? 250 : 30000); return () => clearInterval(t); }, [liveSoon]);
@@ -44,29 +43,9 @@ export default function Dashboard({ gid }) {
   }, [adm, g?.date, g?.mode, gid, tokens]);
 
   async function reveal() {
-    if (revealing.current || anim || !me?.receiver_id) return;
-    revealing.current = true;
-    const names = ppl.map(m => m.name);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce) for (let i = 0; i < 22; i++) { setAnim(names[(Math.random() * names.length) | 0]); await new Promise(r => setTimeout(r, 60 + i * i * 0.9)); }
-    let receipt;
-    try { receipt = await rpc("hp_reveal", { p_gid: gid, p_mtok: tokens.mtok, p_round: g.round }); }
-    catch (error) {
-      setAnim(null); revealing.current = false;
-      if (/draw_changed/.test(error.message)) { reload(); toast("The organizer redrew the names. Refreshing your draw…"); }
-      else toast("Couldn’t save your reveal. Please try again.");
-      return;
-    }
-    setRevealReceipt({ ...receipt, token: tokens.mtok });
-    setAnim(null); revealing.current = false;
-    // The normal jittered poll refreshes other people's progress. Do not make
-    // every participant download the full roster at the instant of a reveal.
-    setTimeout(() => { if (xm) burst(document.querySelector(".slot.done")); }, 50);
-    toast(xm ? `You're ${receipt.receiver?.name}'s Secret Santa 🎅` : `You drew ${receipt.receiver?.name}`);
+    const receipt = await rpc("hp_reveal", { p_gid: gid, p_mtok: tokens.mtok, p_round: g.round });
+    return verifiedReveal(receipt, { groupId: gid, round: g.round, memberId: me.id, receiverId: me.receiver_id });
   }
-  useEffect(() => {
-    if (liveOn && liveMs <= 0 && me && !me.drawn && me.receiver_id && !firedLive.current) { firedLive.current = true; reveal(); }
-  }); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error === "no_access" && getG(gid)?.role === "member" && !getG(gid)?.atok) return <div className="narrow panel stack"><h1 style={{ fontSize: 24 }}>Your personal link has stopped working</h1><p className="muted">The organizer may have reset your name so you can pick it again, or removed you from this celebration. Open the invitation link they shared and choose your name. Your match and wish list are kept.</p><div className="row"><Link className="btn small ghost" href="/my">My celebrations</Link></div></div>;
   if (error === "no_access" || isOrganizerError(error)) return <OrganizerAccess gid={gid} error={error} reload={reload} />;
@@ -88,7 +67,7 @@ export default function Dashboard({ gid }) {
     try { await rpc("hp_message", { p_gid: gid, p_mtok: tokens.mtok, p_body: t }); reload(); } catch { toast("Couldn't send your message."); setMsg(t); }
   }
   async function startLive() {
-    try { await rpc("hp_admin_live", { p_gid: gid, p_atok: tokens.atok }); firedLive.current = false; toast("Live draw in 30 seconds"); reload(); } catch { toast("Couldn't start the live draw."); }
+    try { await rpc("hp_admin_live", { p_gid: gid, p_atok: tokens.atok }); toast("Live draw in 30 seconds"); reload(); } catch { toast("Couldn't start the live draw."); }
   }
 
   const nextStep=celebrationNextStep(confirmed ? { ...state, me, members: visibleMembers } : state);
@@ -103,6 +82,19 @@ export default function Dashboard({ gid }) {
       <div className="dash">
 
         <div>
+          {me && isDraw && <div className="panel stack gift" id="my-drawn-name">
+            <h3>{xm ? "Your Secret Santa pick" : "My drawn name"}</h3>
+            {!me.receiver_id ? <p className="muted small">Names are being drawn. Check back in a moment.</p> :
+              <SecretSantaReveal key={`${gid}:${g.round}:${me.id}:${me.receiver_id}:${tokens.mtok || ''}`}
+                members={ppl} selfId={me.id} request={reveal}
+                existingMatch={me.drawn && rec ? {id:rec.id,name:rec.name} : null}
+                disabled={!!error || (liveMs != null && liveMs > 0)}
+                waitMessage={liveMs != null && liveMs > 0 ? `Live draw opens in ${Math.ceil(liveMs / 1000)} seconds. Then pull your name.` : undefined}
+                onComplete={match => { if(match.receipt) setRevealReceipt({...match.receipt,token:tokens.mtok}); }}
+                onError={error => {if(/draw_changed/.test(error.message)) reload();}}
+                renderWishLink={match => <Link className="btn" href={`/g/${gid}/w/${match.id}`}>See their wish list</Link>}/>
+            }
+          </div>}
           <div className="panel stack">
             <h3>Celebration details</h3>
             {me ? <p>Hi {me.name}! {dleft != null && dleft >= 0 && <span className="muted">{daysLeftText(dleft)}</span>}</p> : <p className="muted">You're organizing but not in the draw.</p>}
@@ -119,13 +111,6 @@ export default function Dashboard({ gid }) {
             <Link className="btn small" href={`/g/${gid}/w/${me.id}`}>{mine?.wishes ? "Edit my wish list" : "Add gifts to wish list"}</Link>
             {myQs > 0 && <Link className="note small" href={`/g/${gid}/w/${me.id}`} style={{ textDecoration: "none" }}>You have {myQs} anonymous question{myQs > 1 ? "s" : ""} to answer.</Link>}
           </div>}
-          {me && isDraw && <div className="panel stack gift" id="my-drawn-name">
-            <h3>{xm ? "Your Secret Santa pick" : "My drawn name"}</h3>
-            {!me.receiver_id ? <p className="muted small">Names are being drawn. Check back in a moment.</p>
-              : me.drawn && !anim ? <><div className="slot done"><span>{rec?.name}</span></div><Link className="btn small ghost" href={`/g/${gid}/w/${rec?.id}`}>See {rec?.name}'s wish list</Link></>
-              : liveOn && !anim ? <><p className="live">● Live draw</p><div className="slot"><span>{liveMs > 0 ? Math.ceil(liveMs / 1000) : "…"}</span></div><p className="small muted">Everyone sees their name at the same moment. Stay on this page.</p></>
-              : <><div className={`slot ${anim ? "spin" : ""}`}><span>{anim || "?"}</span></div><button className="btn small" onClick={reveal} disabled={!!anim}>{xm ? "Unwrap your name 🎁" : "Draw a name"}</button><p className="tiny muted">Make sure nobody's looking at your screen.</p></>}
-          </div>}
           {results && <div className="panel stack"><h3>Who drew whom</h3><p className="small muted">Shown to you as organizer now that the celebration is over.</p><div className="list small">{results.map(r => <div className="item" key={r.giver} style={{ padding: "6px 0" }}><span><b>{r.giver}</b> drew {r.receiver}</span></div>)}</div><Link className="btn small" href="/new?occ=0">Draw names again</Link></div>}
         </div>
 
@@ -140,7 +125,7 @@ export default function Dashboard({ gid }) {
             </div>
             {adm && isDraw && drawnN < ppl.length && (liveOn && liveMs > 0
               ? <div className="note small">Live draw starts in {Math.ceil(liveMs / 1000)} seconds for everyone on this page.</div>
-              : <div className="stack" style={{ gap: 6, borderTop: "1px solid var(--line)", paddingTop: 12 }}><button className="btn small" onClick={startLive}>Start a live draw</button><p className="tiny muted">Get everyone on this page (on a call or in the same room), then start. Each person sees only their own name, all at once.</p></div>)}
+              : <div className="stack" style={{ gap: 6, borderTop: "1px solid var(--line)", paddingTop: 12 }}><button className="btn small" onClick={startLive}>Start a live draw</button><p className="tiny muted">Get everyone on this page (on a call or in the same room), then start. The hat unlocks for everyone together. Each person pulls to reveal only their own match.</p></div>)}
           </div>
           <div className="panel stack" id="celebration-people">
             <h3>Everyone’s wishes</h3>

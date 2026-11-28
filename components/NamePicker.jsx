@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { shuffle } from "@/lib/core";
 import { burst, copy } from "@/lib/ui";
+import { useRevealSound } from "@/lib/useRevealSound";
 
 const SAMPLE = "Ava\nNoah\nMia\nLiam\nZara\nEthan\nSofia\nKai";
 const PALETTE = ["#D9384B", "#EDC25E", "#2F8A5B", "#3C78B5", "#E07A3A", "#8E44AD", "#16A39A", "#E05A8C"];
@@ -15,7 +16,13 @@ export default function NamePicker() {
   const [winner, setWinner] = useState(null);
   const [history, setHistory] = useState([]);
   const [removeWinner, setRemoveWinner] = useState(false);
-  const spinBtn = useRef(null);
+  const spinBtn = useRef(null), spinLock = useRef(false), frame = useRef(null), partyTimer = useRef(null);
+  const { audio, sound, toggle, testSound, notice } = useRevealSound();
+  useEffect(() => {
+    const cancel = () => { if(document.hidden){cancelAnimationFrame(frame.current); clearTimeout(partyTimer.current); spinLock.current=false; setSpinning(false); audio.current?.stop();} };
+    document.addEventListener("visibilitychange",cancel);
+    return () => {cancelAnimationFrame(frame.current);clearTimeout(partyTimer.current);audio.current?.stop();document.removeEventListener("visibilitychange",cancel);};
+  },[audio]);
   const canvas = useRef(null), angleRef = useRef(0);
   // One name per line; commas only separate names when everything is on a single line ("Smith, John" stays one name).
   const all = (text.includes("\n") ? text.split("\n") : text.split(",")).map(s => s.trim()).filter(Boolean);
@@ -56,7 +63,8 @@ export default function NamePicker() {
   }, [angle, text, fontsOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function spin() {
-    if (spinning || names.length < 2) return;
+    if (spinLock.current || names.length < 2) return;
+    spinLock.current=true;
     setWinner(null); setSpinning(true);
     const n = names.length, seg = (Math.PI * 2) / n;
     const a = new Uint32Array(1); crypto.getRandomValues(a); const pick = a[0] % n;
@@ -65,14 +73,18 @@ export default function NamePicker() {
     const turns = 6 + Math.floor(Math.random() * 3);
     let end = target; while (end < start + turns * Math.PI * 2) end += Math.PI * 2;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, dur = reduce ? 10 : 4800 + Math.random() * 900, t0 = performance.now();
+    if (!reduce) void audio.current?.play("drum", dur - 400, {stretch:true,gesture:true,keepSession:true});
     const ease = t => 1 - Math.pow(1 - t, 4);
     const step = now => {
       const k = Math.min(1, (now - t0) / dur), cur = start + (end - start) * ease(k);
       angleRef.current = cur; setAngle(cur);
-      if (k < 1) requestAnimationFrame(step);
-      else { setSpinning(false); setWinner(names[pick]); setHistory(h => [names[pick], ...h].slice(0, 20)); setTimeout(() => burst(canvas.current), 30); }
+      if (k < 1) frame.current=requestAnimationFrame(step);
+      else { spinLock.current=false; setSpinning(false); setWinner(names[pick]); setHistory(h => [names[pick], ...h].slice(0, 20));
+        audio.current?.stop({keepSession:!reduce});
+        if(!reduce){void audio.current?.play("chime",1100,{catchUp:false});partyTimer.current=setTimeout(() => burst(canvas.current), 150);}
+      }
     };
-    requestAnimationFrame(step);
+    frame.current=requestAnimationFrame(step);
   }
   function closeWinner(remove) {
     if (remove && winner) { const idx = all.indexOf(winner); const next = all.slice(); next.splice(idx, 1); setText(next.join("\n")); }
@@ -93,6 +105,8 @@ export default function NamePicker() {
         <div className="row" style={{ justifyContent: "center" }}>
           <button className="btn" ref={spinBtn} onClick={spin} disabled={spinning || names.length < 2}>{spinning ? "Spinning…" : "Spin the wheel"}</button>
         </div>
+        <div className="row picker-sound-controls" style={{justifyContent:"center"}}><button type="button" className="btn small ghost" aria-pressed={sound} onClick={toggle}>{sound?"Sound on ♪":"Sound off"}</button><button type="button" className="btn small ghost" disabled={!sound||spinning} onClick={testSound}>Test sound</button></div>
+        {notice&&<p className="small muted" role="status">{notice}</p>}
         {names.length < 2 && <p className="muted small" style={{ textAlign: "center" }}>Add at least two names to spin.</p>}
       </div>
       <div className="stack">

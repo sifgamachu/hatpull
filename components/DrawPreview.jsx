@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { drawNames } from "@/lib/core";
+import SecretSantaReveal from "./SecretSantaReveal";
 
 const PEOPLE = ["Sam", "Alex", "Jordan", "Riley"];
 const WISHES = {
@@ -13,22 +14,24 @@ export default function DrawPreview() {
   const [recipient, setRecipient] = useState(null);
   const [showWishes, setShowWishes] = useState(false);
   const [error, setError] = useState("");
+  const [sampleRun, setSampleRun] = useState(0);
   const actionButton = useRef(null);
   const restoreFocus = useRef(false);
   useEffect(() => {
     if (!recipient && restoreFocus.current) {
       restoreFocus.current = false;
-      actionButton.current?.focus();
+      actionButton.current?.querySelector(".hat-pull-target")?.focus();
     }
   }, [recipient]);
   function reveal() {
     try {
       const result = drawNames(PEOPLE, [{ a: "Sam", b: "Alex" }, { a: "Alex", b: "Sam" }]);
       if (!result?.Sam) throw new Error("No sample match");
-      setRecipient(result.Sam); setShowWishes(false); setError("");
-    } catch { setError("The sample couldn’t load. You can still explore the setup guide below."); }
+      setShowWishes(false); setError("");
+      return {id:result.Sam,name:result.Sam};
+    } catch { throw Error("sample_unavailable"); }
   }
-  function reset() { restoreFocus.current = true; setRecipient(null); setShowWishes(false); setError(""); }
+  function reset() { setSampleRun(n=>n+1); restoreFocus.current = true; setRecipient(null); setShowWishes(false); setError(""); }
   return (
     <section className="section draw-preview" id="try-a-draw" aria-labelledby="draw-preview-title">
       <div className="draw-preview-intro">
@@ -43,15 +46,11 @@ export default function DrawPreview() {
       </div>
       <div className="draw-preview-card" id="sample-draw-card" tabIndex={-1} role="group" aria-label="Sample Secret Santa draw">
         <p className="eyebrow">Sample celebration · $25 budget</p>
-        <div className="draw-preview-result" role="status" aria-live="polite" aria-atomic="true">
-          {recipient ? <><p>Sam is getting a gift for</p><strong>{recipient}</strong><p className="small">Your match is someone else, and the couple exclusion is respected.</p></> : <><span className="draw-preview-gift" aria-hidden="true">🎁</span><p>Your sample match is ready to reveal.</p></>}
-        </div>
+        <div ref={actionButton}><SecretSantaReveal key={sampleRun} members={PEOPLE.map(name=>({id:name,name}))} selfId="Sam" request={reveal}
+          onComplete={match=>setRecipient(match.name)}
+          onError={()=>setError("The sample couldn’t load. You can still explore the setup guide below.")}
+          renderWishLink={match=><button type="button" className="btn" aria-expanded={showWishes} aria-controls="sample-wishes" onClick={()=>setShowWishes(v=>!v)}>{showWishes?'Hide':'Open'} {match.name}’s sample wish list</button>}/></div>
         {error && <p className="note err" role="alert">{error}</p>}
-        <button ref={actionButton} className={recipient ? "btn ghost" : "btn"} type="button"
-          aria-expanded={recipient ? showWishes : undefined} aria-controls={recipient ? "sample-wishes" : undefined}
-          onClick={recipient ? () => setShowWishes(v => !v) : reveal}>
-          {recipient ? `${showWishes ? "Hide" : "Open"} ${recipient}’s sample wish list` : "Reveal sample match"}
-        </button>
         {recipient && <>
           <div id="sample-wishes" hidden={!showWishes}>
             <ul className="draw-preview-wishes">{(WISHES[recipient] || []).map(([name, note]) => <li key={name}><strong>{name}</strong><span>{note}</span></li>)}</ul>
