@@ -1,0 +1,109 @@
+/* Shared phone behavior, after both visual themes. Layouts reflow rather than
+   hiding page overflow, so long names, large text and focused fields remain usable. */
+html:root body .sheet {
+  top: var(--sheet-top, 0px);
+  bottom: auto;
+  height: var(--sheet-height, 100vh);
+  height: var(--sheet-height, 100dvh);
+}
+html:root body .sheet > .panel {
+  min-width: 0;
+  max-height: calc(var(--sheet-height, 100dvh) - 32px);
+  overscroll-behavior: contain;
+  scroll-padding-block: 20px;
+}
+
+@media (max-width: 700px) {
+  html:root body :is(main, .panel, .stack, .row, .grid2, .setup-main, .gift-finder, .wishlist-page) {
+    min-width: 0;
+  }
+  html:root body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+    scroll-margin-block: 24px;
+  }
+  html:root body :is(.btn, button.link, .choice, .chip-links a, .check, .navlink, .reference-gift-filters button, .reference-gift-filters select) {
+    min-height: 44px;
+  }
+  html:root body .btn {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.35;
+  }
+  html:root body .setup-remove {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+  html:root body .journey-nav {
+    max-width: 100%;
+    scroll-padding-inline: 8px;
+    overscroll-behavior-x: contain;
+    padding-block: 4px 10px;
+  }
+  html:root body .journey-nav a {
+    flex: 0 0 auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+  }
+  html:root body .sheet {
+    padding: max(8px, env(safe-area-inset-top, 0px))
+      max(8px, env(safe-area-inset-right, 0px))
+      max(8px, env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
+    place-items: end center;
+  }
+  html:root body .sheet > .panel {
+    max-height: calc(var(--sheet-height, 100dvh) - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px)));
+    padding: 18px 16px;
+  }
+  html:root body .sheet.account-menu-overlay { padding: 0; place-items: start center; }
+  html:root body .sheet.account-menu-overlay > .panel {
+    padding: 0;
+    min-height: 0;
+    max-height: var(--sheet-height, 100dvh);
+  }
+  html:root body .preference-sheet-footer {
+    bottom: -18px;
+    margin: 0 -16px -18px;
+    padding: 14px 16px max(18px, env(safe-area-inset-bottom, 0px));
+    flex-wrap: wrap;
+  }
+  html:root body .preference-sheet-footer > .btn { flex: 1 1 120px; }
+  html:root body .gift-cart-paste { padding: 14px; }
+  html:root body .gift-cart-paste .quick-wish { padding: 0; border: 0; background: transparent; }
+  html:root body :is(.gift-cart-actions button, .gift-cart-undo button, .gift-cart-item-content > a, .gift-cart-footer > a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  html:root body .gift-cart-footer { flex-wrap: wrap; }
+  html:root body .gift-cart-undo { flex-wrap: wrap; }
+  html:root body .gift-list-dock-copy { min-width: 0; }
+  html:root body .gift-list-dock { gap: 8px; }
+  html:root body .prose table { display: block; max-width: 100%; overflow-x: auto; }
+  html:root body:has(input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus) .gift-list-dock {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 359px) {
+  html:root body .reference-gift-finder .ebay-product-grid { grid-template-columns: minmax(0, 1fr); }
+  html:root body .gift-cart-item { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+  html:root body .gift-cart-picture { height: 72px; }
+  html:root body .gift-list-dock-copy span { display: none; }
+}
+
+/* A short landscape viewport needs the room for the form, not a fixed dock. */
+@media (max-height: 500px) {
+  html:root body .gift-list-dock { display: none; }
+  html:root body .sheet { place-items: start center; }
+}

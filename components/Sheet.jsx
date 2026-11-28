@@ -7,6 +7,22 @@ export function Sheet({ children, onClose, className = "" }) {
   useEffect(() => {
     const el = ref.current, prev = document.activeElement, previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // The visual viewport shrinks above a phone keyboard. Keep every sheet's
+    // controls inside that visible area without disabling pinch-to-zoom.
+    const viewport = window.visualViewport;
+    const fitViewport = () => {
+      if (!el) return;
+      if (!viewport || viewport.scale !== 1) {
+        el.style.removeProperty("--sheet-height");
+        el.style.removeProperty("--sheet-top");
+        return;
+      }
+      el.style.setProperty("--sheet-height", `${viewport.height}px`);
+      el.style.setProperty("--sheet-top", `${viewport.offsetTop}px`);
+    };
+    fitViewport();
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
     const h = el?.querySelector("h1,h2,h3"); if (h) { if (!h.id) h.id = "sheet-" + Math.random().toString(36).slice(2, 8); el.setAttribute("aria-labelledby", h.id); }
     el?.querySelector("button, input, select, textarea, a[href]")?.focus({ preventScroll: true });
     const k = e => {
@@ -20,7 +36,7 @@ export function Sheet({ children, onClose, className = "" }) {
       }
     };
     addEventListener("keydown", k);
-    return () => { document.body.style.overflow = previousOverflow; removeEventListener("keydown", k); prev?.focus?.({ preventScroll: true }); };
+    return () => { document.body.style.overflow = previousOverflow; removeEventListener("keydown", k); viewport?.removeEventListener("resize", fitViewport); viewport?.removeEventListener("scroll", fitViewport); prev?.focus?.({ preventScroll: true }); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className={`sheet ${className}`} role="dialog" aria-modal="true" ref={ref} onClick={e => { if (e.target === e.currentTarget) onClose?.(); }}><div className="panel stack">{children}</div></div>;
 }
