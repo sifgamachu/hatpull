@@ -26,11 +26,22 @@ export default function AppDownloadBanner({ code }) {
   useEffect(() => {
     if (!visible || !banner.current) return;
     const node = banner.current;
-    const measure = () => setHeight(Math.ceil(node.getBoundingClientRect().height));
+    const root = document.documentElement;
+    const previousScrollPadding = root.style.scrollPaddingBottom;
+    const measure = () => {
+      const measuredHeight = Math.ceil(node.getBoundingClientRect().height);
+      setHeight(measuredHeight);
+      root.style.scrollPaddingBottom = measuredHeight > 0
+        ? `calc(${measuredHeight + 24}px + env(safe-area-inset-bottom, 0px))`
+        : previousScrollPadding;
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      root.style.scrollPaddingBottom = previousScrollPadding;
+    };
   }, [visible]);
 
   function dismiss() {

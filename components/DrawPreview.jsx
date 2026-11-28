@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { drawNames } from "@/lib/core";
 
@@ -13,6 +13,14 @@ export default function DrawPreview() {
   const [recipient, setRecipient] = useState(null);
   const [showWishes, setShowWishes] = useState(false);
   const [error, setError] = useState("");
+  const actionButton = useRef(null);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (!recipient && restoreFocus.current) {
+      restoreFocus.current = false;
+      actionButton.current?.focus();
+    }
+  }, [recipient]);
   function reveal() {
     try {
       const result = drawNames(PEOPLE, [{ a: "Sam", b: "Alex" }, { a: "Alex", b: "Sam" }]);
@@ -20,7 +28,7 @@ export default function DrawPreview() {
       setRecipient(result.Sam); setShowWishes(false); setError("");
     } catch { setError("The sample couldn’t load. You can still explore the setup guide below."); }
   }
-  function reset() { setRecipient(null); setShowWishes(false); setError(""); }
+  function reset() { restoreFocus.current = true; setRecipient(null); setShowWishes(false); setError(""); }
   return (
     <section className="section draw-preview" id="try-a-draw" aria-labelledby="draw-preview-title">
       <div className="draw-preview-intro">
@@ -33,14 +41,18 @@ export default function DrawPreview() {
         <Link className="link" href="/how-it-works">Read the full setup guide</Link>
         </details>
       </div>
-      <div className="draw-preview-card">
+      <div className="draw-preview-card" id="sample-draw-card" tabIndex={-1} role="group" aria-label="Sample Secret Santa draw">
         <p className="eyebrow">Sample celebration · $25 budget</p>
         <div className="draw-preview-result" role="status" aria-live="polite" aria-atomic="true">
           {recipient ? <><p>Sam is getting a gift for</p><strong>{recipient}</strong><p className="small">Your match is someone else, and the couple exclusion is respected.</p></> : <><span className="draw-preview-gift" aria-hidden="true">🎁</span><p>Your sample match is ready to reveal.</p></>}
         </div>
         {error && <p className="note err" role="alert">{error}</p>}
-        {!recipient ? <button className="btn" type="button" onClick={reveal}>Try the surprise</button> : <>
-          <button className="btn ghost" type="button" aria-expanded={showWishes} aria-controls="sample-wishes" onClick={() => setShowWishes(v => !v)}>{showWishes ? "Hide" : "Open"} {recipient}’s sample wish list</button>
+        <button ref={actionButton} className={recipient ? "btn ghost" : "btn"} type="button"
+          aria-expanded={recipient ? showWishes : undefined} aria-controls={recipient ? "sample-wishes" : undefined}
+          onClick={recipient ? () => setShowWishes(v => !v) : reveal}>
+          {recipient ? `${showWishes ? "Hide" : "Open"} ${recipient}’s sample wish list` : "Reveal sample match"}
+        </button>
+        {recipient && <>
           <div id="sample-wishes" hidden={!showWishes}>
             <ul className="draw-preview-wishes">{(WISHES[recipient] || []).map(([name, note]) => <li key={name}><strong>{name}</strong><span>{note}</span></li>)}</ul>
             <p className="tiny muted">Illustrative wishes. In your real group, each participant chooses their own gifts and adds links or preferences.</p>

@@ -8,7 +8,7 @@ export default function StartHero() {
       <h1>Draw names for your Secret Santa!</h1>
       <p className="landing-lede">One invitation. A secret match. Gifts they’ll love.</p>
       <Link className="btn reference-start" href="/new?occ=0">Start Drawing Names <span aria-hidden="true">›</span></Link>
-      <a className="link reference-sample" href="#try-a-draw">Try the surprise <span aria-hidden="true">↓</span></a>
+      <a className="link reference-sample" href="#sample-draw-card">See a sample draw <span aria-hidden="true">↓</span></a>
       <p className="landing-reassurance"><strong>Free for 3–200 people.</strong><br/>Organizers sign in. Guests join by invitation.</p>
     </div>
     <figure className="landing-phone-preview">

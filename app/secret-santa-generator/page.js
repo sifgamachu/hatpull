@@ -10,7 +10,7 @@ import Festive from "@/components/Festive";
 import DrawPreview from "@/components/DrawPreview";
 import { Bow } from "@/components/bits";
 import { LANDINGS } from "@/lib/landings";
-import { upcomingOccasions, fmtDate, daysUntil, XMAS_OCC } from "@/lib/core";
+import { upcomingOccasions, fmtDate, XMAS_OCC } from "@/lib/core";
 
 const homepageTitle = "Hatpull | Free Secret Santa Generator & Wish Lists";
 const homepageDescription = "Organize your Secret Santa on Hatpull. Draw names for 3–200 people, set exclusions, and share private matches and gift wish lists with one invitation.";
@@ -70,11 +70,12 @@ export default function SantaLanding() {
       </section>
 
       <section className="section">
-        <div className="row between"><h2>Coming up</h2><Link className="link" href="/how-it-works">How it works</Link></div>
+        <div className="row between"><h2>Plan your next celebration</h2><Link className="link" href="/how-it-works">How it works</Link></div>
+        <p>Suggested dates for your next gift exchange. Choose the day that works for your group.</p>
         <div className="cards">{upcoming.map(o => (
           <div key={o.k} className={`panel stack ${XMAS_OCC.includes(o.k) ? "card-x" : ""}`} style={{ gap: 8 }}>
             {XMAS_OCC.includes(o.k) && <Bow />}
-            <p className="eyebrow">{fmtDate(o.date, { month: "long", day: "numeric" })} · in {daysUntil(o.date)} days</p>
+            <p className="eyebrow">Suggested date · {fmtDate(o.date, { month: "long", day: "numeric" })}</p>
             <h3>{o.k}</h3>
             <Link className="btn small ghost" href={`/new?occ=${o.i}`} style={{ alignSelf: "flex-start" }}>Start a draw</Link>
           </div>))}

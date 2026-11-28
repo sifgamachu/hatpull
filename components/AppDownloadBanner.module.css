@@ -47,3 +47,5 @@
   .download { padding-inline: 10px; }
 }
 @media print { .banner, .spacer { display: none; } }
+/* Browser controls and landscape phones can leave too little room for a fixed dock. */
+@media (max-height: 500px) { .banner, .spacer { display: none; } }
