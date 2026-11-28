@@ -26,7 +26,7 @@ The original owned Hatpull `hat.png`, `hatpull-drumroll.wav`, and `hatpull-revea
 
 ## Verification
 
-- `npm test`: **151 passed, 0 failed** after the reviewer adjustments and Safari session fix. Targeted reveal/audio coverage includes 18 tests.
+- `npm test`: **155 passed, 0 failed** after the reviewer adjustments, Safari session fix, and picker asset-routing follow-up. Targeted coverage includes 18 reveal/audio tests and 4 middleware-routing tests using Next's actual request/response classes.
 - `npx next build`: optimized QA and production-config builds passed. The final production build uses the regular production configuration; fictional-backend previews were separate local QA runs.
 - New regression suite covers gesture-time audio unlock, no page-load playback, preloading, late decode offsets, mute, cancellation, background/unmount disposal, playback expiry, nonfatal audio errors, retry, wheel timing, fast/slow receipts, skip/reduced motion, duplicate starts, timeout, and identity/round validation.
 - Real isolated PGlite schema test creates a fictional owned group, reveals with the organizer token, claims and reveals a guest, and verifies the distinct authorized receiver identities. Cross-participant receipts and missing credentials are rejected.
@@ -37,4 +37,6 @@ The original owned Hatpull `hat.png`, `hatpull-drumroll.wav`, and `hatpull-revea
 
 ## Release boundary
 
-This is website source only. A web deployment does not update an installed iOS or Android app. Native audio configuration and same-role verification are being handled in the native repository and its parity matrix. No production data, schema, credentials, assignments, or invitation tokens were changed. This worktree has not been pushed or deployed.
+The initial website reveal changes were deployed at `127e8902774a483a9c556a54a2ab7ba17f78ee71`. The live Hatpull demo passed, but live standalone-picker testing found that its middleware redirected `/reveal/*.wav` to Hatpull, where the picker's unchanged same-origin CSP blocked the fetch. The follow-up allows only `/reveal/hat.png`, `/reveal/hatpull-drumroll.wav`, and `/reveal/hatpull-reveal.wav` to remain on the picker origin. Neighboring paths and canonical page/domain redirects remain unchanged; CSP is not relaxed. The follow-up needs deployment and live verification.
+
+This routing follow-up is website-only and requires no native rebuild. A web deployment does not update an installed iOS or Android app. No production data, schema, credentials, assignments, or invitation tokens were changed.

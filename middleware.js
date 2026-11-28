@@ -44,7 +44,10 @@ export function middleware(req) {
   }
   // The picker domain serves only the picker; any Secret Santa page moves to its own domain (so invites and
   // "My celebrations" always live on one host).
-  if (host === PICKER_HOST && !(["/", "/random-name-picker-guide", "/network-access", "/network-allowlist.txt", "/font-licenses.txt"].includes(url.pathname) || url.pathname.startsWith("/name-picker") || /opengraph-image|robots\.txt|sitemap\.xml/.test(url.pathname))) {
+  // These shared reveal assets must stay same-origin for the picker's existing CSP.
+  const pickerLocalPaths = ["/", "/random-name-picker-guide", "/network-access", "/network-allowlist.txt", "/font-licenses.txt",
+    "/reveal/hat.png", "/reveal/hatpull-drumroll.wav", "/reveal/hatpull-reveal.wav"];
+  if (host === PICKER_HOST && !(pickerLocalPaths.includes(url.pathname) || url.pathname.startsWith("/name-picker") || /opengraph-image|robots\.txt|sitemap\.xml/.test(url.pathname))) {
     return NextResponse.redirect(`https://${SANTA_HOST}${url.pathname}${url.search}`, 308);
   }
   if (santaSite && url.pathname === "/") {
