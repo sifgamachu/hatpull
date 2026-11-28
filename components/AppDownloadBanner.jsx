@@ -1,24 +1,56 @@
-import Link from "next/link";
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { APP_STORE_URL } from "@/lib/app-links";
-import { SITE } from "@/lib/core";
+import { invitationAppLinks } from "@/lib/invitation-app.mjs";
 import styles from "./AppDownloadBanner.module.css";
 
-export default function AppDownloadBanner() {
-  return (
-    <aside className={styles.banner} aria-label="Download the Hatpull app">
-      <div className={styles.identity}>
-        <img className={styles.icon} src="/icons/hatpull-192.png?v=20261113-redhat" width="56" height="56" alt="" />
-        <div>
-          <strong className={styles.title}>Your Secret Santa, in your pocket.</strong>
-          <p className={styles.description}>Get the free Hatpull app for iPhone &amp; iPad.</p>
-        </div>
+const DISMISS_KEY = "hatpull-app-banner-dismissed";
+export default function AppDownloadBanner({ code }) {
+  const [visible, setVisible] = useState(false);
+  const [appleDevice, setAppleDevice] = useState(false);
+  const [height, setHeight] = useState(100);
+  const banner = useRef(null);
+  const links = invitationAppLinks(code);
+
+  useEffect(() => {
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(DISMISS_KEY) === "1"; } catch { /* Storage can be disabled. */ }
+    setAppleDevice(apple);
+    // Android stays in the working browser flow until its store release is public.
+    setVisible(!dismissed && !installed && !/Android/i.test(navigator.userAgent));
+  }, []);
+
+  useEffect(() => {
+    if (!visible || !banner.current) return;
+    const node = banner.current;
+    const measure = () => setHeight(Math.ceil(node.getBoundingClientRect().height));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  function dismiss() {
+    try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch { /* Dismiss still works without storage. */ }
+    setVisible(false);
+    document.getElementById(links ? "choose-your-name" : "app")?.focus({ preventScroll: true });
+  }
+
+  if (!visible) return null;
+  return createPortal(<>
+    <aside ref={banner} className={styles.banner} aria-label="Download the Hatpull app">
+      <button className={styles.close} type="button" aria-label="Dismiss app download banner" onClick={dismiss}>×</button>
+      <img className={styles.icon} src="/icons/hatpull-192.png?v=20261113-redhat" width="48" height="48" alt="" />
+      <div className={styles.copy}>
+        <strong>Download Hatpull</strong>
+        <p>Free · iPhone &amp; iPad · US</p>
+        {appleDevice && links && <a className={styles.open} href={links.native}>Open invitation in app</a>}
       </div>
-      <div className={styles.actions}>
-        <a className={styles.download} href={APP_STORE_URL}>
-          Download on the App Store <span aria-hidden="true">↗</span>
-        </a>
-        <p className={styles.details}>US App Store <span aria-hidden="true">·</span> <Link href={`${SITE.santa}/app`}>Android &amp; other devices</Link></p>
-      </div>
+      <a className={styles.download} href={APP_STORE_URL} aria-label="Download Hatpull from the US App Store" title={links ? "After installing, reopen your invitation to join" : undefined}>Download</a>
     </aside>
-  );
+    <div className={styles.spacer} style={{ height: `calc(${height + 16}px + env(safe-area-inset-bottom, 0px))` }} aria-hidden="true" />
+  </>, document.body);
 }

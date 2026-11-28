@@ -1,7 +1,6 @@
 import StartHero from '@/components/StartHero';
 import AppDownloadBanner from '@/components/AppDownloadBanner';
 import { siteIdentity } from "@/lib/search";
-import { APP_STORE_ID } from "@/lib/app-links";
 import Link from "next/link";
 import Festive from "@/components/Festive";
 import DrawPreview from "@/components/DrawPreview";
@@ -16,7 +15,6 @@ export const metadata = {
   title: { absolute: homepageTitle },
   description: homepageDescription,
   alternates: { canonical: "https://hatpull.com/" },
-  itunes: { appId: APP_STORE_ID },
   verification: { other: { "msvalidate.01": "F4861D58DE9F22DD604DD37B0F0CE192" } },
   openGraph: { title: homepageTitle, description: homepageDescription, url: "https://hatpull.com/", siteName: "Hatpull", type: "website" },
 };

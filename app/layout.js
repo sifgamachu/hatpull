@@ -8,6 +8,10 @@ import Footer from "@/components/Footer";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import DomainMigration from "@/components/DomainMigration";
 import AuthSync from "@/components/AuthSync";
+import SeasonalDealsBanner from "@/components/SeasonalDealsBanner";
+import { blackFridayActive } from "@/lib/seasonal-promotion.mjs";
+
+export const revalidate = 3600;
 
 export const metadata = {
   metadataBase: new URL("https://hatpull.com"),
@@ -33,9 +37,10 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <a className="skip" href="#app">Skip to content</a>
+        <SeasonalDealsBanner initiallyActive={blackFridayActive(Date.now())} />
         <div className="header-shell"><Header /></div>
         <div className="wrap">
-          <main id="app" className="journey-surface">{children}</main>
+          <main id="app" tabIndex={-1} className="journey-surface">{children}</main>
           <Footer />
         </div>
         <DomainMigration />

@@ -1,0 +1,9 @@
+.banner { background: linear-gradient(110deg, #250607, #050505 60%); color: #fff; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.link { display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 1160px; min-height: 72px; margin: 0 auto; padding: 10px 0; color: #fff; text-decoration: none; }
+.link strong { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; }
+.link small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: #e6d7d7; }
+.arrow { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 10px; background: #c10d22; color: #fff; font: 400 34px/1 system-ui; }
+.link:hover .arrow { background: #e01930; }
+.link:focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 8px; }
+@media(max-width:420px) { .link { gap: 12px; min-height: 68px; } .link strong { font-size: 14px; } .link small { font-size: 11px; } }
+@media print { .banner { display: none; } }
