@@ -11,7 +11,7 @@ import QuickWish from './QuickWish';
 import SignIn from './SignIn';
 import { StoreReturnPrompt } from './BringGiftsBack';
 
-export default function GiftFinderWorkspace({ incoming = false, compact = false }) {
+export default function GiftFinderWorkspace({ incoming = false, compact = false, initialCatalog = null }) {
   const pathname=usePathname(),router=useRouter();
   const preferenceStep=!incoming&&pathname==='/gift-finder/preferences';
   const { contexts, loading, failures, user, retry } = useGiftContexts();
@@ -48,7 +48,7 @@ export default function GiftFinderWorkspace({ incoming = false, compact = false 
   return <GiftListCartProvider key={`${user?.id||'guest'}:${selected||'none'}`} target={target} showDock={incoming||(!compact&&!preferenceStep&&!!store)} browseHint={store==='amazon'?{title:'Choosing gifts on Amazon?',text:'Copy a product link, then paste it into your gift list.'}:undefined} contextLoading={loading||selected===null} disabled={loading||giftBusy||catalogBusy} onBusy={setCartBusy}><div className="stack gift-workspace gift-cart-workspace">
     {incoming && contextPanel}
     {error && <p className="note err" role="alert">{error}</p>}
-    {!incoming && <GiftStores compact={compact} preferenceStep={preferenceStep} onPreferenceStepChange={changePreferenceStep} store={store} onStoreChange={setStore} contextPanel={contextPanel} target={target} budget={target?.budget} currency={target?.cur} disabled={loading||giftBusy||cartBusy} onBusy={setCatalogBusy} onSaved={clearSharedDraft}/>}
+    {!incoming && <GiftStores initialCatalog={initialCatalog} compact={compact} preferenceStep={preferenceStep} onPreferenceStepChange={changePreferenceStep} store={store} onStoreChange={setStore} contextPanel={contextPanel} target={target} budget={target?.budget} currency={target?.cur} disabled={loading||giftBusy||cartBusy} onBusy={setCatalogBusy} onSaved={clearSharedDraft}/>}
     {incoming && <GiftListButton/>}
     {!incoming && <StoreReturnPrompt target={target} disabled={loading||giftBusy||catalogBusy||cartBusy}/>}
     {!preferenceStep && (incoming || store!=='amazon') && <div className="individual-gifts panel">

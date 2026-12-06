@@ -16,9 +16,12 @@ import { GIFT_GENDERS, GIFT_AGES, emptyGiftPreferences, giftPreferenceChips, gif
 
 import {giftCountryLabel} from '@/lib/gift-delivery.mjs';
 import {loadGiftInspiration} from '@/lib/gift-inspiration.mjs';
+import { publicSeedFits, preserveFreshCatalog } from '@/lib/public-gift-seed.mjs';
+import { AFF_REL, amazonUrl } from '@/lib/core';
+import { giftSearchQuery } from '@/lib/gift-preferences.mjs';
 
 const categories = [['','All gifts'],['camp mug','Drinkware'],['portable tire inflator','Car & travel'],['socket set','Tools & DIY'],['bluetooth speaker','Electronics'],['board game','Games'],['throw blanket','Home & cozy'],['art supplies','Arts & crafts'],['push up board','Fitness'],['camping lantern','Outdoors'],['skin care gift set','Self-care']];
-export default function EbayGiftCatalog({ compact=false, onWizard, onChooseShop, target, budget, currency = '$', disabled = false, active = true, onBusy, onSaved, profile, showPreferences = true, onPreferencesChange }) {
+export default function EbayGiftCatalog({ initialCatalog=null, compact=false, onWizard, onChooseShop, target, budget, currency = '$', disabled = false, active = true, onBusy, onSaved, profile, showPreferences = true, onPreferencesChange }) {
   const formId = useId(), writing = useRef(false), cart = useGiftListCart();
   const cap = (!currency || currency === '$') ? positiveMoney(budget) : null;
   const [term,setTerm] = useState(''), [query,setQuery] = useState(''), [maximum,setMaximum] = useState(cap ? String(cap) : compact?'':'50'), [appliedMaximum,setAppliedMaximum]=useState(cap ? String(cap) : compact?'':'50'), [sort,setSort] = useState('recommended'), [page,setPage] = useState(1), [retry,setRetry] = useState(0);
@@ -32,6 +35,7 @@ export default function EbayGiftCatalog({ compact=false, onWizard, onChooseShop,
   const inspiration = !query, preferenceKey = JSON.stringify(preferences);
   const suggestedQuery = query, personalized = giftPreferenceChips(preferences).length > 0;
   const searchKey = inspiration ? 'ideas:'+JSON.stringify([preferenceKey,effectiveMax,sort,page]) : catalogKey({q:suggestedQuery,max:effectiveMax,sort,page,country:preferences.country});
+  const publicSeed = publicSeedFits({target,preferences,max:effectiveMax,sort,page,query}) && catalogLifetime(initialCatalog) ? initialCatalog : null;
   useEffect(()=>{setMaximum(cap ? String(cap) : compact?'':'50');setAppliedMaximum(cap ? String(cap) : compact?'':'50');setPage(1);},[cap]);
   useEffect(()=>{setSaved({});setMessage(null);setError('');setPreview(null);setOverrides(null);setPage(1);},[context]);
   useEffect(()=>{setPage(1);},[profileKey]);
@@ -39,22 +43,27 @@ export default function EbayGiftCatalog({ compact=false, onWizard, onChooseShop,
   useEffect(()=>{
     if (!active || waitingProfile) return;
     let live=true, timer;
-    if(inspiration){
-      loadGiftInspiration({preferences,page,max:effectiveMax,sort,load:ebaySearchCache.load,isCurrent:()=>live,onUpdate:data=>{
-        if(!live)return;
-        setResult({...data,key:searchKey});
-        clearTimeout(timer);
-        if(!data.loadingMore&&data.status==='ready')timer=setTimeout(()=>setRetry(x=>x+1),Math.max(1000,catalogLifetime(data)));
-      }});
-      return()=>{live=false;clearTimeout(timer);};
+    if (publicSeed && retry === 0) {
+      timer=setTimeout(()=>setRetry(x=>x+1),Math.max(50,catalogLifetime(publicSeed)));
+      return()=>clearTimeout(timer);
     }
-    ebaySearchCache.load(searchKey).then(data=>{
-      if(!live)return;
-      setResult({...data,key:searchKey});
-      timer=setTimeout(()=>setRetry(x=>x+1),Math.max(50,catalogLifetime(data)));
-    }).catch(()=>{if(live)setResult({status:'unavailable',items:[],key:searchKey});});
+    // Capture the previous request's result once; publishing must not restart the effect.
+    const publish = data => {
+      if (!live) return;
+      const next = preserveFreshCatalog(result, data, searchKey);
+      setResult(next);
+      clearTimeout(timer);
+      // Retained results still expire even if every refresh request failed.
+      if (!next.loadingMore && next.status === 'ready')
+        timer=setTimeout(()=>setRetry(x=>x+1),Math.max(50,catalogLifetime(next)));
+    };
+    if(inspiration){
+      loadGiftInspiration({preferences,page,max:effectiveMax,sort,load:ebaySearchCache.load,isCurrent:()=>live,onUpdate:publish});
+    } else {
+      ebaySearchCache.load(searchKey).then(publish).catch(()=>publish({status:'unavailable',items:[]}));
+    }
     return()=>{live=false;clearTimeout(timer);};
-  },[searchKey,retry,active,waitingProfile]);
+  },[searchKey,retry,active,waitingProfile,initialCatalog]);
   function applyBudget(value) {
     const amount=positiveMoney(value), next=cap?Math.min(amount||cap,cap):amount||0;
     setMaximum(next?String(next):'');setAppliedMaximum(String(next));setPage(1);
@@ -76,7 +85,7 @@ export default function EbayGiftCatalog({ compact=false, onWizard, onChooseShop,
     finally {writing.current=false;setBusy(false);}
   }
   const cached=inspiration?null:ebaySearchCache.peek(searchKey);
-  const current=cached || (result?.key===searchKey && (result.status!=='ready' || catalogLifetime(result)) ? result : null);
+  const current=cached || (result?.key===searchKey && (result.status!=='ready' || catalogLifetime(result)) ? result : publicSeed ? {...publicSeed,key:searchKey} : null);
   const ready=!!target?.mid&&!disabled, loading=waitingProfile||!current||(current.loadingMore&&!current.items.length);
   const department=categories.some(([q])=>q===query)?query:'';
   return <section className="ebay-catalog" aria-label="Find gifts on eBay">
@@ -101,7 +110,7 @@ export default function EbayGiftCatalog({ compact=false, onWizard, onChooseShop,
         <div className="store-shopping-notes"><h3>Shopping on eBay</h3><p>New items · Buy It Now</p><p>Save a wish here. Buy on eBay.</p><p>Ships to {giftCountryLabel(preferences.country)}. Confirm delivery on eBay.</p><p>Shipping and tax may be extra.</p>{currency&&currency!=='$'&&<p>Your celebration uses {currency}. Prices here are US dollars; compare currencies before buying.</p>}<p>Hatpull may earn a commission from eBay purchases.</p></div>
       </aside>
       <div className="store-results">
-        <div className="store-results-toolbar"><div><h2>{!showPreferences?'Gift ideas for your wish list':personalized?'Gift ideas around your choices':'Gifts for every kind of person'}</h2><p role="status">{loading?'Finding gift ideas…':current.status==='ready'?(current.items.length?current.items.length+(inspiration?' gift ideas':' results for “'+query+'”'):'No matching gifts yet'):'Search is temporarily unavailable'}{effectiveMax>0&&<span> · Up to ${effectiveMax}</span>}</p></div><div className="store-sort"><label htmlFor={formId+'-sort'}>Sort by</label><select id={formId+'-sort'} value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="recommended">Best match</option><option value="low">{preferences.country==='US'?'Lowest cost':'Lowest item price'}</option><option value="high">{preferences.country==='US'?'Highest cost':'Highest item price'}</option></select></div></div>
+        <div className="store-results-toolbar"><div><h2>{!showPreferences?'Gift ideas for your wish list':personalized?'Gift ideas around your choices':'Gifts for every kind of person'}</h2><p role="status">{loading?'Finding gift ideas…':current.status==='ready'?(current.items.length?current.items.length+(inspiration?' gift ideas':' results for “'+query+'”'):'No matching gifts yet'):'Browse more ways to find a gift'}{effectiveMax>0&&<span> · Up to ${effectiveMax}</span>}</p></div><div className="store-sort"><label htmlFor={formId+'-sort'}>Sort by</label><select id={formId+'-sort'} value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="recommended">Best match</option><option value="low">{preferences.country==='US'?'Lowest cost':'Lowest item price'}</option><option value="high">{preferences.country==='US'?'Highest cost':'Highest item price'}</option></select></div></div>
         {personalized&&<p className="store-catalog-note">Suggestions follow your choices. Check the listing’s age guidance, size and details before buying.</p>}
         <p className="store-catalog-note">New Buy It Now items · Ships to {giftCountryLabel(preferences.country)} · Prices in US dollars. Confirm delivery on eBay; shipping and tax may be extra. Hatpull may earn a commission from eBay purchases.</p>
         {currency&&currency!=='$'&&<p className="store-catalog-note">Your celebration uses {currency}; compare currencies before buying.</p>}
@@ -110,7 +119,7 @@ export default function EbayGiftCatalog({ compact=false, onWizard, onChooseShop,
         {error&&<p className="note err" role="alert">{error}</p>}
         {message&&!cart&&<div className="quick-saved" role="status"><b>✓ Saved to {message.target.person}’s wish list</b><span>{message.title}</span><Link className="link" href={'/g/'+message.target.gid+'/w/'+message.target.mid+'?edit='+encodeURIComponent(message.id)}>View gift or add size & color →</Link></div>}
         <div aria-busy={loading} data-search-key={searchKey} data-search-state={loading?'loading':current.status}>
-          {loading?<div className="product-grid ebay-product-grid store-skeletons" aria-hidden="true">{Array.from({length:6},(_,i)=><div className="product-card store-skeleton" key={i}><div className="skeleton-photo"/><div className="skeleton-line"/><div className="skeleton-line short"/><div className="skeleton-price"/></div>)}</div>:current.status!=='ready'?<div className="store-empty"><h3>We couldn’t load these gifts.</h3><p>Please try again, or switch to Amazon to keep browsing.</p><button className="btn small ghost" onClick={()=>{setResult(null);setRetry(x=>x+1);}}>Try again</button></div>:!current.items.length?<div className="store-empty"><h3>No gifts matched this search.</h3><p>Try a different phrase or adjust your preferences and price filter.</p>{personalized&&showPreferences&&<button type="button" className="btn small ghost" onClick={()=>changePreferences({...emptyGiftPreferences(),country:preferences.country})}>Clear preferences · keep budget</button>}</div>:<>
+          {loading?<div className="product-grid ebay-product-grid store-skeletons" aria-hidden="true">{Array.from({length:6},(_,i)=><div className="product-card store-skeleton" key={i}><div className="skeleton-photo"/><div className="skeleton-line"/><div className="skeleton-line short"/><div className="skeleton-price"/></div>)}</div>:current.status!=='ready'?<div className="store-empty gift-catalog-recovery"><h3>Keep finding your gift</h3><p>Live eBay results aren’t available right now. Browse Amazon with your search and preferences, or save a product link from any store.</p><div className="row"><a className="btn small" href={amazonUrl(giftSearchQuery(query||'gift ideas',preferences),0,effectiveMax)} target="_blank" rel={AFF_REL}>Browse gifts on Amazon ↗</a><button className="btn small ghost" onClick={()=>{setResult(null);setRetry(x=>x+1);}}>Try eBay again</button></div><p className="small">Copy the product’s link, paste it into your Hatpull gift list, and add the size or color you want. Your gift-giver can open the exact item.</p>{cart&&<button className="link" onClick={()=>cart.show()}>Paste a product link →</button>}</div>:!current.items.length?<div className="store-empty"><h3>No gifts matched this search.</h3><p>Try a different phrase or adjust your preferences and price filter.</p>{personalized&&showPreferences&&<button type="button" className="btn small ghost" onClick={()=>changePreferences({...emptyGiftPreferences(),country:preferences.country})}>Clear preferences · keep budget</button>}</div>:<>
             <div className="product-grid ebay-product-grid inspiration-grid">{current.items.map((product,index)=><ProductCard compact reference={compact} key={product.itemId} product={product} onSelect={save} saved={isSaved(product)} onViewSaved={cart?.show} onPreview={showPreview} disabled={disabled||busy||cart?.busy||(!target&&!cart)} priorityImage={index<4}/>)}</div>
             {current.loadingMore&&<p className="small muted" role="status">Finding more kinds of gifts…</p>}{current.partial&&!current.loadingMore&&<p className="small muted">Some categories couldn’t load. <button className="link" onClick={()=>setRetry(x=>x+1)}>Try again</button></p>}{(page>1||current.hasMore)&&<div className="row store-pagination"><button className="btn small ghost" disabled={page===1} onClick={()=>setPage(p=>p-1)}>← Previous</button><span className="small">Page {page}</span><button className="btn small ghost" disabled={!current.hasMore||current.loadingMore} onClick={()=>setPage(p=>p+1)}>Next gifts →</button></div>}
           </>}

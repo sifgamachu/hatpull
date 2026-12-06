@@ -21,7 +21,7 @@ function StoreLogo({store}) {
     : <img className="shop-logo shop-logo-amazon" src="/stores/amazon-available-white.png" alt="Available at Amazon" width="1500" height="723"/>;
 }
 
-export default function GiftStores({compact=false,target,budget,currency,disabled,onBusy,onSaved,contextPanel,profile,showPreferences=true,selectionDisabled=false,store:controlledStore,onStoreChange,preferenceStep:controlledPreferenceStep,onPreferenceStepChange}) {
+export default function GiftStores({initialCatalog=null,compact=false,target,budget,currency,disabled,onBusy,onSaved,contextPanel,profile,showPreferences=true,selectionDisabled=false,store:controlledStore,onStoreChange,preferenceStep:controlledPreferenceStep,onPreferenceStepChange}) {
   const cart=useGiftListCart(), baseProfile=profile??cart?.profile;
   const basePreferences=giftPreferencesFromProfile(baseProfile);
   const preferenceContext=JSON.stringify([target?.gid,target?.mid,basePreferences]);
@@ -87,7 +87,7 @@ export default function GiftStores({compact=false,target,budget,currency,disable
       <nav className="shop-store-tabs" aria-label="Gift stores"><button type="button" className={store==='ebay'?'selected':''} aria-current={store==='ebay'?'page':undefined} disabled={busy||selectionDisabled} onClick={()=>choose('ebay')}>eBay</button><a className={store==='amazon'?'selected amazon-tab':'amazon-tab'} aria-current={store==='amazon'?'page':undefined} {...amazonLinkProps}>Amazon ↗</a></nav>
     </div>}
     {contextPanel && !preferenceStep && (compact?<details className="reference-finder-context"><summary>Choose a wish list to save gifts</summary>{contextPanel}</details>:<div className="shop-context">{contextPanel}</div>)}
-    {(visited.ebay||store==='ebay') && <div hidden={store!=='ebay'}><EbayGiftCatalog compact={compact} onWizard={()=>changePreferenceStep(true)} onChooseShop={()=>choose(null)} target={target} budget={budget} currency={currency} profile={browsingProfile} showPreferences={showPreferences} onPreferencesChange={updatePreferences} disabled={disabled} active={!preferenceStep&&store==='ebay'} onBusy={working} onSaved={onSaved}/></div>}
+    {(visited.ebay||store==='ebay') && <div hidden={store!=='ebay'}><EbayGiftCatalog initialCatalog={initialCatalog} compact={compact} onWizard={()=>changePreferenceStep(true)} onChooseShop={()=>choose(null)} target={target} budget={budget} currency={currency} profile={browsingProfile} showPreferences={showPreferences} onPreferencesChange={updatePreferences} disabled={disabled} active={!preferenceStep&&store==='ebay'} onBusy={working} onSaved={onSaved}/></div>}
     {store==='amazon'&&<AmazonProductSetup href={amazonHref} target={target} disabled={disabled} onBusy={working} onSaved={onSaved}/>}
     {store!=='ebay' && <p className="shop-trademark">Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>}
     </div>}
