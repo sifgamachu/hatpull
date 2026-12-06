@@ -6,43 +6,49 @@ import {pathToFileURL} from 'node:url';
 
 const require = createRequire(import.meta.url);
 const {NextRequest} = require('next/server');
-// Node ESM needs a fully resolved extension; execute the actual middleware with
-// Next's real request/response classes, changing only that import specifier.
 const source = (await readFile(new URL('../middleware.js',import.meta.url),'utf8'))
   .replace('"next/server"',JSON.stringify(pathToFileURL(require.resolve('next/server')).href));
 const {middleware} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const route = (host,path) => middleware(new NextRequest(`https://${host}${path}`,{headers:{host}}));
-const revealAssets = ['/reveal/hat.png','/reveal/hatpull-drumroll.wav','/reveal/hatpull-reveal.wav'];
+const picker = 'onlinenamepickertool.com';
+const santa = 'hatpull.com';
 
-test('the picker serves exactly the shared reveal assets on its own origin',()=>{
-  for(const asset of revealAssets){
-    const response=route('onlinenamepickertool.com',`${asset}?v=qa`);
-    assert.equal(response.status,200,asset);
-    assert.equal(response.headers.get('x-middleware-next'),'1',asset);
-    assert.equal(response.headers.get('location'),null,`${asset} must not redirect across the CSP origin boundary`);
+test('old picker and www routes move to matching Hatpull pages with query preservation',()=>{
+  for(const host of [picker,`www.${picker}`]) {
+    for(const [path,target] of [['/','/name-picker'],['/name-picker','/name-picker'],['/random-name-picker-guide','/random-name-picker-guide'],['/network-access','/network-access'],['/gift-finder','/gift-finder'],['/g/fictional/w/fictional','/g/fictional/w/fictional']]) {
+      const res=route(host,`${path}?from=qa&next=%2Fmy`);
+      assert.equal(res.status,308);
+      const expected=new URL(`https://${santa}${target}?from=qa&next=%2Fmy`);
+      if(['/name-picker','/random-name-picker-guide'].includes(target)) expected.searchParams.set('__hatpull_moved','1');
+      assert.equal(res.headers.get('location'),expected.href);
+      // The fresh destination must not send the browser back to the old site.
+      const next=route(santa,expected.pathname+expected.search);
+      assert.equal(next.headers.get('location'),null);
+    }
   }
 });
-test('the reveal asset exception does not expose neighboring routes on the picker',()=>{
-  for(const path of ['/reveal/other.wav','/reveal/private/hatpull-drumroll.wav','/reveal/hat.png/extra','/reveal/Hat.png','/g/fictional']){
-    const response=route('onlinenamepickertool.com',`${path}?view=qa`);
-    assert.equal(response.status,308);
-    assert.equal(response.headers.get('location'),`https://hatpull.com${path}?view=qa`);
+test('Hatpull serves the picker, guide, and reveal assets without cross-origin redirects',()=>{
+  for(const path of ['/name-picker','/random-name-picker-guide','/reveal/hat.png','/reveal/hatpull-drumroll.wav','/reveal/hatpull-reveal.wav']) {
+    const r=route(santa,path);
+    assert.equal(r.status,200);assert.equal(r.headers.get('x-middleware-next'),'1');
   }
+  assert.equal(route(santa,'/').headers.get('x-middleware-rewrite'),'https://hatpull.com/secret-santa-generator');
 });
-test('shared assets retain www and legacy domain canonical redirects',()=>{
-  for(const asset of revealAssets){
-    const www=route('www.onlinenamepickertool.com',`${asset}?v=qa`);
-    assert.equal(www.status,308);assert.equal(www.headers.get('location'),`https://onlinenamepickertool.com${asset}?v=qa`);
-    const legacy=route('secretsantageneratorapp.com',`${asset}?v=qa`);
-    assert.equal(legacy.status,308);assert.equal(legacy.headers.get('location'),`https://hatpull.com${asset}?v=qa&__hatpull_moved=1`);
-    const santa=route('hatpull.com',asset);
-    assert.equal(santa.headers.get('x-middleware-next'),'1');assert.equal(santa.headers.get('location'),null);
+test('only the exact old-origin recovery page stays available and never alters storage',async()=>{
+  assert.equal(route(picker,'/recover-picker-list').headers.get('x-middleware-next'),'1');
+  assert.equal(route(`www.${picker}`,'/recover-picker-list').headers.get('location'),'https://onlinenamepickertool.com/recover-picker-list');
+  assert.equal(route(picker,'/recover-picker-list/other').status,308);
+  const page=await readFile(new URL('../app/recover-picker-list/page.js',import.meta.url),'utf8');
+  assert.match(page,/index: false, follow: false/);
+  const client=await readFile(new URL('../components/PickerListRecovery.jsx',import.meta.url),'utf8');
+  assert.doesNotMatch(client,/localStorage\.(setItem|removeItem|clear)\(/);
+  assert.doesNotMatch(client,/fetch\(|postMessage\(|dangerouslySetInnerHTML/);
+});
+test('legacy invitations, auth paths, and queries retain their destination',()=>{
+  for(const path of ['/g/fictional/w/fictional?invite=fictional','/join/fictional?next=%2Fmy','/auth/callback?code=fictional']) {
+    const expected=new URL(`https://${santa}${path}`);expected.searchParams.set('__hatpull_moved','1');
+    assert.equal(route('secretsantageneratorapp.com',path).headers.get('location'),expected.href);
   }
-});
-test('picker and Secret Santa page routes keep their existing canonical destinations',()=>{
-  assert.equal(route('onlinenamepickertool.com','/').headers.get('x-middleware-next'),'1');
-  assert.equal(route('hatpull.com','/').headers.get('x-middleware-rewrite'),'https://hatpull.com/secret-santa-generator');
-  assert.equal(route('hatpull.com','/name-picker?from=qa').headers.get('location'),'https://onlinenamepickertool.com/?from=qa');
-  assert.equal(route('hatpull.com','/random-name-picker-guide').headers.get('location'),'https://onlinenamepickertool.com/random-name-picker-guide');
-  assert.equal(route('onlinenamepickertool.com','/gift-finder?from=qa').headers.get('location'),'https://hatpull.com/gift-finder?from=qa');
+  for(const path of ['/.well-known/apple-app-site-association','/.well-known/assetlinks.json'])
+    assert.equal(route(santa,path).headers.get('x-middleware-next'),'1');
 });

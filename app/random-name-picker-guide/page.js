@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Festive from "@/components/Festive";
-import { PICKER_GUIDE_PATH, PICKER_ORIGIN, SANTA_ORIGIN, siteIdentity } from "@/lib/search";
+import { PICKER_GUIDE_PATH, PICKER_ORIGIN, PICKER_URL, SANTA_ORIGIN, siteIdentity } from "@/lib/search";
 
 const url = `${PICKER_ORIGIN}${PICKER_GUIDE_PATH}`;
 const title = "How to Pick Random Names: Classrooms, Giveaways & Meetings";
@@ -8,23 +8,23 @@ const description = "A practical guide to drawing names from a list: check dupli
 export const metadata = {
   title: { absolute: `${title} | Hatpull` }, description,
   alternates: { canonical: url },
-  openGraph: { title, description, url, siteName: "Hatpull Online Name Picker", type: "article", images: [{ url: `${PICKER_ORIGIN}/name-picker/opengraph-image`, width: 1200, height: 630 }] },
+  openGraph: { title, description, url, siteName: "Hatpull", type: "article", images: [{ url: `${PICKER_ORIGIN}/name-picker/opengraph-image`, width: 1200, height: 630 }] },
 };
 
 export default function PickerGuide() {
   return <div className="page prose picker-guide">
     <Festive on={false}/>
-    <nav aria-label="Breadcrumb"><Link href={`${PICKER_ORIGIN}/`}>Random name picker</Link><span aria-hidden="true"> / </span><span>Guide</span></nav>
+    <nav aria-label="Breadcrumb"><Link href={PICKER_URL}>Random name picker</Link><span aria-hidden="true"> / </span><span>Guide</span></nav>
     <p className="eyebrow">A practical guide from Hatpull</p>
     <h1>How to pick random names from a list</h1>
     <p>A random name picker selects from names you already have. Use it to choose a student, draw an eligible giveaway entry or decide who speaks first. Hatpull’s free name wheel accepts up to 1,000 entries and runs the draw in your browser.</p>
     <p className="tiny muted">Updated October 23, 2026 · Hatpull, a Teregna LLC product</p>
-    <p><Link className="btn" href={`${PICKER_ORIGIN}/`}>Open the free name picker →</Link></p>
+    <p><Link className="btn" href={PICKER_URL}>Open the free name picker →</Link></p>
 
     <h2>Name picker, name generator or Secret Santa?</h2>
     <p>These tools solve different problems. A name picker draws from your own list. A name generator invents new names, such as character or business names. A Secret Santa generator assigns a recipient to every participant and prevents self-matches.</p>
     <ul>
-      <li><strong>One winner or the next speaker:</strong> use the <Link href={`${PICKER_ORIGIN}/`}>random name wheel</Link>.</li>
+      <li><strong>One winner or the next speaker:</strong> use the <Link href={PICKER_URL}>random name wheel</Link>.</li>
       <li><strong>Several different winners:</strong> use the wheel with winner removal enabled.</li>
       <li><strong>Everyone gives and receives a gift:</strong> use the <Link href={`${SANTA_ORIGIN}/`}>Secret Santa generator</Link>, which supports 3–200 participants, exclusions and wish lists.</li>
     </ul>
@@ -58,11 +58,11 @@ export default function PickerGuide() {
 
     <h2>Why use the separate tool for Secret Santa?</h2>
     <p>A wheel draw does not keep track of who is buying for whom, prevent a person drawing themselves or enforce couples’ exclusions. Hatpull’s Secret Santa tool checks those rules and gives participants their own match and wish list. Read <Link href={`${SANTA_ORIGIN}/how-it-works`}>how the gift exchange works</Link> before sharing your invitation.</p>
-    <p><Link className="btn" href={`${PICKER_ORIGIN}/`}>Try the name wheel</Link></p>
+    <p><Link className="btn" href={PICKER_URL}>Try the name wheel</Link></p>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [
       ...siteIdentity(true),
       { "@type": "Article", "@id": `${url}#article`, headline: title, description, mainEntityOfPage: url, datePublished: "2026-10-23", dateModified: "2026-10-23", author: { "@id": `${SANTA_ORIGIN}/#organization` }, publisher: { "@id": `${SANTA_ORIGIN}/#organization` }, image: `${PICKER_ORIGIN}/name-picker/opengraph-image` },
-      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Random name picker", item: `${PICKER_ORIGIN}/` }, { "@type": "ListItem", position: 2, name: "Name-picker guide", item: url }] },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Random name picker", item: PICKER_URL }, { "@type": "ListItem", position: 2, name: "Name-picker guide", item: url }] },
     ] }) }}/>
   </div>;
 }

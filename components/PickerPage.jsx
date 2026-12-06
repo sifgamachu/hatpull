@@ -27,6 +27,10 @@ export default function PickerPage() {
         <p>Paste your list, spin the wheel, and pick a random name. Choose students, giveaway winners or meeting turns from up to 1,000 entries. Free, with no sign-up.</p>
       </section>
       <NamePicker />
+      <details className="panel" style={{ marginTop: 16 }}>
+        <summary>Previously saved names on Online Name Picker?</summary>
+        <p>Your old list stays in the browser where you saved it. <a href="https://onlinenamepickertool.com/recover-picker-list" target="_blank" rel="noopener">Open your saved list</a>, copy the names, then paste them into the picker here.</p>
+      </details>
       <div className="santa-promo">
         <div><b>Drawing names for Secret Santa?</b><span style={{ color: "#C9D8CF" }}>Use the free generator: no one draws themselves, couples kept apart, wish lists included.</span></div>
         <Link className="btn" href={SITE.santa + "/"}>Open the Secret Santa generator</Link>
@@ -51,12 +55,12 @@ export default function PickerPage() {
           <div className="panel stack"><h3>Giveaway winner picker</h3><p>Prepare your eligible entries before spinning. Check repeated names, decide your redraw rules, and copy your results before closing the page.</p></div>
           <div className="panel stack"><h3>Meeting speaking order</h3><p>Pick who goes first in an icebreaker or presentation. Turn on winner removal for different speakers, or leave it off when repeats are allowed.</p></div>
         </div>
-        <p style={{ marginTop: 20 }}><Link className="link" href={`${SITE.picker}${PICKER_GUIDE_PATH}`}>Read the name-picker guide: duplicates, repeat winners, privacy and Secret Santa →</Link></p>
+        <p style={{ marginTop: 20 }}><Link className="link" href={`${SITE.santa}${PICKER_GUIDE_PATH}`}>Read the name-picker guide: duplicates, repeat winners, privacy and Secret Santa →</Link></p>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@graph": [
           ...siteIdentity(true),
-          { "@type": "WebApplication", "@id": "https://onlinenamepickertool.com/#app", name: "Hatpull Online Name Picker", alternateName: "Hatpull Random Name Picker", description: "Free browser-based name wheel that picks from up to 1,000 entries supplied by the user, with optional winner removal and local list storage.", featureList: ["Random selection from a supplied list", "Up to 1,000 entries", "Optional winner removal", "Local browser storage", "Copy the latest 20 results"], publisher: { "@id": "https://hatpull.com/#organization" }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, url: "https://onlinenamepickertool.com/" },
+          { "@type": "WebApplication", "@id": "https://hatpull.com/name-picker#app", name: "Hatpull Online Name Picker", alternateName: "Hatpull Random Name Picker", description: "Free browser-based name wheel that picks from up to 1,000 entries supplied by the user, with optional winner removal and local list storage.", featureList: ["Random selection from a supplied list", "Up to 1,000 entries", "Optional winner removal", "Local browser storage", "Copy the latest 20 results"], publisher: { "@id": "https://hatpull.com/#organization" }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, url: "https://hatpull.com/name-picker" },
           { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
         ] }) }} />
     </div>

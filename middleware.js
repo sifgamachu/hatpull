@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
-// One codebase, two sites:
-//  - onlinenamepickertool.com  -> name picker at "/"
-//  - hatpull.com -> Secret Santa landing at "/"
+// One canonical website:
+//  - hatpull.com -> Secret Santa at "/", name picker at "/name-picker"
+//  - onlinenamepickertool.com -> corresponding pages on hatpull.com
 //  - secretsantageneratorapp.com -> permanent redirect to hatpull.com
 //  - drawnamesonlinetool.com   -> 301 to the Secret Santa site
 export const SANTA_HOST = "hatpull.com";
@@ -29,26 +29,27 @@ export function middleware(req) {
   if (host === "drawnamesonlinetool.com") {
     return NextResponse.redirect(`https://${SANTA_HOST}${url.pathname === "/" ? "" : url.pathname}${url.search}`, 301);
   }
-  // Consolidate public aliases while preserving query parameters and image routes.
-  if ([SANTA_HOST, LEGACY_HOST, PICKER_HOST].includes(host) && req.headers.get("host")?.startsWith("www.")) {
-    return NextResponse.redirect(`https://${host}${url.pathname}${url.search}`, 308);
+  if (host === PICKER_HOST) {
+    // Keep a noindex recovery page on the old origin so people can copy their
+    // browser-saved picker list. No names or account credentials cross domains.
+    if (url.pathname === "/recover-picker-list") {
+      if (req.headers.get("host")?.startsWith("www.")) {
+        return NextResponse.redirect(`https://${PICKER_HOST}${url.pathname}${url.search}`, 308);
+      }
+      return NextResponse.next();
+    }
+    if (url.pathname === "/") url.pathname = "/name-picker";
+    // Break a browser-cached previous redirect from Hatpull back to the picker.
+    if (["/name-picker", "/random-name-picker-guide"].includes(url.pathname)) {
+      url.searchParams.set("__hatpull_moved", "1");
+    }
+    return NextResponse.redirect(`https://${SANTA_HOST}${url.pathname}${url.search}`, 308);
   }
-  if (url.pathname === "/name-picker" && [SANTA_HOST, LEGACY_HOST, PICKER_HOST].includes(host)) {
-    return NextResponse.redirect(`https://${PICKER_HOST}/${url.search}`, 308);
-  }
-  if (santaSite && url.pathname === "/random-name-picker-guide") {
-    return NextResponse.redirect(`https://${PICKER_HOST}${url.pathname}${url.search}`, 308);
+  if (santaSite && req.headers.get("host")?.startsWith("www.")) {
+    return NextResponse.redirect(`https://${SANTA_HOST}${url.pathname}${url.search}`, 308);
   }
   if (santaSite && url.pathname === "/secret-santa-generator") {
     return NextResponse.redirect(`https://${SANTA_HOST}/${url.search}`, 308);
-  }
-  // The picker domain serves only the picker; any Secret Santa page moves to its own domain (so invites and
-  // "My celebrations" always live on one host).
-  // These shared reveal assets must stay same-origin for the picker's existing CSP.
-  const pickerLocalPaths = ["/", "/random-name-picker-guide", "/network-access", "/network-allowlist.txt", "/font-licenses.txt",
-    "/reveal/hat.png", "/reveal/hatpull-drumroll.wav", "/reveal/hatpull-reveal.wav"];
-  if (host === PICKER_HOST && !(pickerLocalPaths.includes(url.pathname) || url.pathname.startsWith("/name-picker") || /opengraph-image|robots\.txt|sitemap\.xml/.test(url.pathname))) {
-    return NextResponse.redirect(`https://${SANTA_HOST}${url.pathname}${url.search}`, 308);
   }
   if (santaSite && url.pathname === "/") {
     url.pathname = "/secret-santa-generator";

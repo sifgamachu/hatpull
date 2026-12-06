@@ -1,18 +1,19 @@
 Hatpull: work and school network connection guide
-Updated: 2026-10-27
+Updated: 2026-12-05
 Operator: Teregna LLC
 Contact: hello@secretsantageneratorapp.com
 
 Please review access under your organization's policies. Allow outbound HTTPS
 (TCP 443) only for the features you approve:
 
-onlinenamepickertool.com
-  Name picker. Scripts, styles, and fonts are on this domain.
-  Names and spins run in the browser. No account or database connection is
-  required for the picker itself.
-
 hatpull.com
-  Secret Santa, invitations, wish lists, and accounts.
+  Name picker, Secret Santa, invitations, wish lists, and accounts.
+  Scripts, styles, and fonts are on this domain. The name picker runs in the
+  browser and does not require an account or database connection.
+
+onlinenamepickertool.com
+  Previous name-picker address; redirects to hatpull.com/name-picker.
+  The saved-list recovery page remains available on the old address.
 
 rkpglmwjpwbrxbluvsqm.supabase.co
   Required for Secret Santa data and authentication, including email sign-in.
@@ -24,7 +25,7 @@ accounts.google.com
 
 www.onlinenamepickertool.com
 www.hatpull.com
-  Redirects to the corresponding domain without www.
+  Redirects to the matching page on hatpull.com.
 
 secretsantageneratorapp.com
 www.secretsantageneratorapp.com

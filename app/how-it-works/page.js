@@ -34,7 +34,7 @@ export default function Page() {
       <p>Organizers sign in with the account that created or claimed the group, then open My celebrations. Participants can save their private personal link or optionally sign in to restore their celebration on another device. Signed-in members can receive reminders a week and a day before the exchange, and can turn them off on the Account page. Marketing email is a separate opt-in.</p>
       <p>For the shopping steps, see <Link href="/secret-santa-generator-with-wish-list">how shared Secret Santa wish lists work</Link> or open <Link href="/gift-finder">Gift Finder</Link>. Amazon lists open on Amazon; their products and purchase status do not sync into Hatpull.</p>
       <h2>Secret Santa generator or name picker?</h2>
-      <p>Use the <Link href="/">Secret Santa generator</Link> when everyone gives and receives one gift and matches should stay private. Use the <a href="https://onlinenamepickertool.com/">name picker wheel</a> for a single winner, a classroom turn, or a random order. A wheel alone does not enforce Secret Santa exclusions or prevent self-matches across a whole group.</p>
+      <p>Use the <Link href="/">Secret Santa generator</Link> when everyone gives and receives one gift and matches should stay private. Use the <a href="https://hatpull.com/name-picker">name picker wheel</a> for a single winner, a classroom turn, or a random order. A wheel alone does not enforce Secret Santa exclusions or prevent self-matches across a whole group.</p>
       <p style={{ marginTop: 20 }}><Link className="btn" href="/new?occ=0">Start your Secret Santa</Link></p>
     </div>
   );

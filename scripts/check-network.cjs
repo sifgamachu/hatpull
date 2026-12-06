@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const base = process.env.NETWORK_CHECK_BASE || 'http://localhost:3017';
-const hosts = ['secretsantageneratorapp.com', 'onlinenamepickertool.com'];
+const hosts = ['hatpull.com'];
 function get(host, path) {
   const url = base === 'live' ? `https://${host}${path}` : `${base}${path}`;
   return new Promise((resolve, reject) => {
@@ -26,7 +26,7 @@ function get(host, path) {
     const html = home.body.toString();
     assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
     assert.match(html, /href="\/network-access"/);
-    for (const destination of hosts) assert.ok(html.includes(`href="https://${destination}/"`), 'Navigation links target the canonical host directly');
+    for (const destination of ['https://hatpull.com/', 'https://hatpull.com/name-picker']) assert.ok(html.includes(`href="${destination}"`), 'Navigation links target the canonical host directly');
     const styles = [...new Set([...html.matchAll(/href="([^"\s]+\.css(?:\?[^"\s]*)?)"/g)].map(m => m[1]))];
     assert.ok(styles.length > 0, 'Stylesheets are present');
     let css = '';

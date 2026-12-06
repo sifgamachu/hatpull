@@ -9,7 +9,7 @@ export default function Page() {
       <Festive on={false} />
       <h1>Privacy Policy</h1>
       <p className="muted">Last updated: November 15, 2026</p>
-      <p>Hatpull (the Secret Santa generator at hatpull.com and the name picker at onlinenamepickertool.com) is run by {who} ("we", "us"). This policy explains what we collect, why, and the choices you have. Contact us any time at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.address ? "" : " (our mailing address is available on request)"}.</p>
+      <p>Hatpull (the Secret Santa generator at hatpull.com and the name picker at hatpull.com/name-picker (formerly onlinenamepickertool.com)) is run by {who} ("we", "us"). This policy explains what we collect, why, and the choices you have. Contact us any time at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.address ? "" : " (our mailing address is available on request)"}.</p>
 
       <h2>What we collect</h2>
       <ul>

@@ -1,11 +1,9 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 import Festive from "@/components/Festive";
 import { SITE } from "@/lib/core";
 
 export async function generateMetadata() {
-  const host = (await headers()).get("host")?.split(":")[0];
-  const origin = host === "onlinenamepickertool.com" ? SITE.picker : SITE.santa;
+  const origin = SITE.santa;
   return { title: "Work and school network help", description: "Connection help and a precise IT allowlist for Hatpull's name picker and Secret Santa gift exchanges.", alternates: { canonical: `${origin}/network-access` } };
 }
 
@@ -22,12 +20,12 @@ export default function NetworkAccess() {
     <p>Review outbound HTTPS on TCP port 443 for the exact hostnames needed below. Website scripts, styles and fonts are served from the website's own domain. The picker runs locally in the browser and saves its names in that browser.</p>
     <div style={{ overflowX: "auto" }}>
       <table><thead><tr><th scope="col">Hostname</th><th scope="col">Purpose</th></tr></thead><tbody>
-        <tr><td><code>onlinenamepickertool.com</code></td><td>Name picker, including its scripts and fonts.</td></tr>
-        <tr><td><code>hatpull.com</code></td><td>Secret Santa, invitations, wish lists, and account pages.</td></tr>
+        <tr><td><code>onlinenamepickertool.com</code></td><td>Previous name-picker address; redirects to hatpull.com/name-picker.</td></tr>
+        <tr><td><code>hatpull.com</code></td><td>Name picker, Secret Santa, invitations, wish lists, and account pages.</td></tr>
         <tr><td><code>secretsantageneratorapp.com</code><br/><code>www.secretsantageneratorapp.com</code></td><td>Previous addresses; redirect to hatpull.com.</td></tr>
         <tr><td><code>rkpglmwjpwbrxbluvsqm.supabase.co</code></td><td>Required for Secret Santa data and authentication. Not required for the local picker to spin.</td></tr>
         <tr><td><code>accounts.google.com</code></td><td>Optional Google sign-in, subject to your organization's identity policy.</td></tr>
-        <tr><td><code>www.onlinenamepickertool.com</code><br /><code>www.hatpull.com</code></td><td>Redirects to the corresponding address without www.</td></tr>
+        <tr><td><code>www.onlinenamepickertool.com</code><br /><code>www.hatpull.com</code></td><td>Redirects to the matching page on hatpull.com.</td></tr>
         <tr><td><code>drawnamesonlinetool.com</code></td><td>Optional legacy address that redirects to the Secret Santa site.</td></tr>
       </tbody></table>
     </div>
