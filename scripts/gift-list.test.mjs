@@ -16,7 +16,7 @@ test('cart edits, remove and undo preserve unrelated gifts/profile and reject un
   const db=await testDatabase(),q=async(sql,args=[])=>(await db.query(sql,args)).rows[0]?.result;
   try {
     await db.exec("insert into auth.users(id,email_confirmed_at) values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd',now())");
-    const g=await q("select hp_create_owned_group($1::jsonb,'dddddddd-dddd-4ddd-8ddd-dddddddddddd') result",[JSON.stringify({name:'Cart isolated test',mode:'draw',members:[{id:'m0',name:'Owner'},{id:'m1',name:'Giver'},{id:'m2',name:'Other'}]})]);
+    const g=await q("select hp_create_owned_group($1::jsonb,'dddddddd-dddd-4ddd-8ddd-dddddddddddd') result",[JSON.stringify({name:'Cart isolated test',mode:'draw',org_mid:'m0',members:[{id:'m0',name:'Owner'},{id:'m1',name:'Giver'},{id:'m2',name:'Other'}]})]);
     await db.query("update hp_members set token='cart-'||id where group_id=$1",[g.id]);
     const one={id:'one',t:'First gift',u:'https://www.ebay.com/itm/123456789012',n:'Original'},two={id:'two',t:'Another gift',u:'https://example.com/gift'};
     await q('select hp_save_profile($1,$2,$3,$4::jsonb) result',[g.id,'cart-m0','m0',JSON.stringify({hobbies:'Keep this',address:'Private address',items:[one]})]);
@@ -40,7 +40,9 @@ test('cart edits, remove and undo preserve unrelated gifts/profile and reject un
     const profile=state.state.members.find(m=>m.id==='m0').profile;
     assert.equal(profile.hobbies,'Keep this');assert.equal(profile.address,'Private address');assert.equal(profile.items.length,2);
     assert.deepEqual(state.state.reservations,[]);
+    await db.exec("reset role; set role authenticated; select set_config('test.uid','dddddddd-dddd-4ddd-8ddd-dddddddddddd',false)");
     const kid=await q('select hp_add_kid($1,$2,$3) result',[g.id,'cart-m0','Child']);
+    await db.exec("reset role; select set_config('test.uid','',false); set role anon");
     const kidId=typeof kid==='string'?kid:kid.id;
     assert.ok(kidId);
     assert.equal((await change('restore',one,'cart-m0',kidId)).items.length,1);

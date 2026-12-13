@@ -132,7 +132,7 @@ export default function Dashboard({ gid }) {
             <p className="eyebrow">{isDraw ? "Members drawing names" : "Members"}</p>
             <div className="list">{ppl.map(m => <PersonRow key={m.id} gid={gid} g={g} m={m} me={me} xm={xm} />)}</div>
             {kids.length > 0 && <><p className="eyebrow" style={{ marginTop: 6 }}>Children's wish lists</p><div className="list">{kids.map(m => <PersonRow key={m.id} gid={gid} g={g} m={m} me={me} xm={xm} parent={state.members.find(x => x.id === m.parent_id)?.name} />)}</div></>}
-            {me && <button className="btn small ghost" onClick={() => setSheet("kid")}>+ Add a children's wish list</button>}
+            {adm && me?.is_org && tokens?.mtok && <button className="btn small ghost" onClick={() => setSheet("kid")}>+ Add a children's wish list</button>}
           </div>
         </div>
 
@@ -159,7 +159,7 @@ export default function Dashboard({ gid }) {
       {sheet === "settings" && <Settings gid={gid} state={state} tokens={tokens} close={() => setSheet(null)} reload={reload} />}
       {sheet === "excl" && <Exclusions gid={gid} state={state} tokens={tokens} close={() => setSheet(null)} reload={reload} />}
       {sheet === "remind" && <Reminder state={state} close={() => setSheet(null)} />}
-      {sheet === "kid" && <AddKid gid={gid} tokens={tokens} close={() => setSheet(null)} />}
+      {sheet === "kid" && adm && me?.is_org && tokens?.mtok && <AddKid gid={gid} tokens={tokens} close={() => setSheet(null)} />}
     </div>
   );
 }

@@ -68,15 +68,18 @@ test('QA fixes 2026-10-24', async t => {
   });
 
   await t.test('one member cannot exhaust group-wide limits', async()=>{
-    const {db,g}=await setup();
+    const {db,g}=await setup({org_mid:'b'});
     try {
       await as(db,null);
       for (let i=0;i<15;i++) await db.query('select hp_ask($1,$2,$3,$4)',[g.id,'tok-b','c','q'+i]);
       await assert.rejects(db.query('select hp_ask($1,$2,$3,$4)',[g.id,'tok-b','c','one more']),/slow down/);
       await db.query('select hp_ask($1,$2,$3,$4)',[g.id,'tok-d','c','still works']);
+      await assert.rejects(db.query('select hp_add_kid($1,$2,$3)',[g.id,'tok-b','Guest']),/forbidden/);
+      await as(db,owner);
       for (let i=0;i<10;i++) await db.query('select hp_add_kid($1,$2,$3)',[g.id,'tok-b','Kid '+i]);
       await assert.rejects(db.query('select hp_add_kid($1,$2,$3)',[g.id,'tok-b','Kid 11']),/too many/);
-      await db.query('select hp_add_kid($1,$2,$3)',[g.id,'tok-d','Kid of D']);
+      await assert.rejects(db.query('select hp_add_kid($1,$2,$3)',[g.id,'tok-d','Kid of D']),/forbidden/);
+      await as(db,null);
       const s=await one(db,'select hp_state($1,$2,null) result',[g.id,'tok-c']);
       assert.ok(s.questions.every(q=>!('asked_by' in q)));
     } finally { await db.close(); }

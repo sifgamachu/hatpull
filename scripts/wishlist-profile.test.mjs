@@ -71,7 +71,7 @@ test('demographic updates preserve wishes, notes and addresses and enforce owner
   const db=await testDatabase(),q=async(sql,args=[])=>(await db.query(sql,args)).rows[0]?.result;
   try {
     await db.exec("insert into auth.users(id,email_confirmed_at) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc',now())");
-    const g=await q("select hp_create_owned_group($1::jsonb,'cccccccc-cccc-4ccc-8ccc-cccccccccccc') result",[JSON.stringify({name:'Profile isolated test',mode:'draw',members:[{id:'m0',name:'Owner'},{id:'m1',name:'Giver'},{id:'m2',name:'Other'}]})]);
+    const g=await q("select hp_create_owned_group($1::jsonb,'cccccccc-cccc-4ccc-8ccc-cccccccccccc') result",[JSON.stringify({name:'Profile isolated test',mode:'draw',org_mid:'m0',members:[{id:'m0',name:'Owner'},{id:'m1',name:'Giver'},{id:'m2',name:'Other'}]})]);
     await db.query("update hp_members set token='profile-'||id where group_id=$1",[g.id]);
     const wish={id:'one',t:'Gift',u:'https://example.com/gift'};
     await q('select hp_save_profile($1,$2,$3,$4::jsonb) result',[g.id,'profile-m0','m0',JSON.stringify({age:'18–29',who:'',hobbies:'Keep hobbies',address:'Keep address',items:[wish]})]);
@@ -89,7 +89,9 @@ test('demographic updates preserve wishes, notes and addresses and enforce owner
     const profile=s.state.members.find(m=>m.id==='m0').profile;
     assert.equal(profile.items.length,2);assert.equal(profile.hobbies,'Keep hobbies');assert.equal(profile.address,'Keep address');
     assert.deepEqual(await save({who:'',age:''}),{who:'',age:''});
-    const kid=await q('select hp_add_kid($1,$2,$3) result',[g.id,'profile-m0','Child']);const kidId=typeof kid==='string'?kid:kid.id;
+    await db.exec("reset role; set role authenticated; select set_config('test.uid','cccccccc-cccc-4ccc-8ccc-cccccccccccc',false)");
+    const kid=await q('select hp_add_kid($1,$2,$3) result',[g.id,'profile-m0','Child']);await db.exec("reset role; select set_config('test.uid','',false); set role anon");
+    const kidId=typeof kid==='string'?kid:kid.id;
     assert.equal((await save({age:'Under 5'},'profile-m0',kidId)).age,'Under 5');
     await assert.rejects(save({age:'5–11'},'profile-m1',kidId),/forbidden/);
     await db.exec('reset role');
