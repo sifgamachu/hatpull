@@ -1,4 +1,5 @@
 "use client";
+import {safetyError} from "../lib/safety/consent.mjs";
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useGiftListCart } from './GiftListCart';
@@ -25,7 +26,7 @@ export default function QuickWish({ target, initial, onSaved, onBusy, disabled =
       try { localStorage.setItem('hatpull.gift-saved', String(Date.now())); } catch {}
       setValue(''); setName(''); setSaved({ ...result, target }); await onSaved?.(result);
     } catch (e) {
-      setError(/forbidden/.test(e.message) ? 'Open your participant invitation or sign in again to save to this wish list.' : /wish_list_full|too large/.test(e.message) ? 'Your wish list is full. Remove a gift or shorten a few notes first.' : /fetch|network|timeout|failed|Request/i.test(e.message) ? 'Couldn’t save yet. Your link is kept here. Try again.' : e.message);
+      setError(/forbidden/.test(e.message) ? 'Open your participant invitation or sign in again to save to this wish list.' : /wish_list_full|too large/.test(e.message) ? 'Your wish list is full. Remove a gift or shorten a few notes first.' : /fetch|network|timeout|failed|Request/i.test(e.message) ? 'Couldn’t save yet. Your link is kept here. Try again.' : safetyError(e,e.message));
     } finally { writing.current = false; setBusy(false); }
   }
   async function pasteAndSave() {

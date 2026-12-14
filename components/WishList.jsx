@@ -1,4 +1,7 @@
 "use client";
+import {safetyError} from "../lib/safety/consent.mjs";
+import SafetyCenter from "./SafetyCenter";
+import { privateDrafts } from "@/lib/store";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useGroup } from "@/lib/useGroup";
@@ -46,6 +49,7 @@ export default function WishList({ gid, mid }) {
   const m = state.members.find(x => x.id === mid);
   if (!m) return <div className="mid panel stack"><p>This person isn't in the celebration anymore.</p><Link className="btn small ghost" href={`/g/${gid}`}>Back</Link></div>;
   const mineList = me && (m.id === me.id || (m.kid && m.parent_id === me.id));
+  if(m.content_hidden)return <div className="mid panel stack"><h2>This content is hidden</h2><p>Review blocks in this celebration to manage what you see.</p><SafetyCenter state={state} tokens={tokens} reload={async()=>{setOlder([]);await reload();}}/><Link href={`/g/${gid}`}>Back to celebration</Link></div>;
   if (!m.visible) return <div className="mid panel stack"><h3>This wish list is private</h3><p className="muted">The organizer set wish lists so only the person who drew {m.name} can see them.</p><Link className="btn small ghost" href={`/g/${gid}`}>Back to {g.name}</Link></div>;
   const prof = m.profile || {}, items = draft ?? prof.items ?? [];
   const iDrew = me && me.receiver_id === m.id && state.me.drawn;
@@ -59,6 +63,7 @@ export default function WishList({ gid, mid }) {
       <Link href={personal?'/wish-lists':`/g/${gid}`} className="link crumb">← {personal?'My wish lists':g.name}</Link>
       <JourneyHeading eyebrow={mineList?'A few hints for a lovely surprise':iDrew?'Your drawn name':'Shared with your celebration'} title={personal?g.name:mineList?(m.kid?`${m.name}’s wish list`:'My wish list'):`${m.name}’s wish list`}><p>{collectionCount}{g.budget?` · ${money(g.cur,g.budget)} celebration budget`:''}</p></JourneyHeading>
       {!personal&&<CelebrationNav gid={gid} mid={me?.id} active={mineList?'wishes':'people'} admin={state.is_admin}/>}
+      <SafetyCenter state={viewState} tokens={tokens} reload={async()=>{setOlder([]);await reload();}}/>
       {iDrew && <div className="note">{xm ? `🎅 You're ${m.name}'s Secret Santa.` : `You drew ${m.name}.`} {listCount > 0 ? (giftCount > 0 ? "Open their Amazon wish list or reserve an individual gift below." : "Open their Amazon wish list to choose a gift.") : `Reserve a gift so nobody else buys the same thing. ${m.name} won't see it.`}</div>}
       {mineList ? <Editor key={m.id} gid={gid} g={g} m={m} prof={prof} items={items} setDraft={setDraft} tokens={tokens} reload={reload} xm={xm} questions={viewState.questions.filter(q => q.to === m.id)} />
         : <Viewer gid={gid} g={g} m={m} me={me} prof={prof} items={items} state={viewState} tokens={tokens} reload={reload} xm={xm} />}
@@ -118,7 +123,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
     try { await rpc("hp_save_profile_checked", { p_gid: gid, p_mtok: tokens.mtok, p_target: m.id, p_profile: profile, p_expected: m.profileSnapshot }); await reload(); setDraft(null); return true; }
     catch (error) {
       if (error.message.includes('profile_conflict')) { await reload(); toast('Your list changed on another screen. Review the latest list and save again.'); }
-      else toast("Couldn't save. Try again.");
+      else toast(safetyError(error,"Couldn't save. Try again."));
       setDraft(null); return false;
     }
     finally { writing.current = false; setSaving(false); }
@@ -142,7 +147,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
     try {
       await rpc('hp_change_wish', { p_gid: gid, p_mtok: tokens.mtok, p_target: m.id, p_action: 'remove', p_wish: { id } });
       await reload(); toast('Wish removed');
-    } catch { toast("Couldn't remove this wish. Try again."); }
+    } catch (e) { toast(safetyError(e,"Couldn't remove this wish. Try again.")); }
     finally { writing.current = false; setSaving(false); }
   }
   const others = allG().filter(x => x.gid !== gid && x.mtok);
@@ -183,7 +188,7 @@ function Editor({ gid, g, m, prof, items, setDraft, tokens, reload, xm, question
       {!m.kid && !g.settings?.personal && <div className="panel stack"><h3>Questions for you</h3>
         {questions.length ? questions.map(q => <div className="msg stack" style={{ gap: 6 }} key={q.id}><div className="small"><b>Q:</b> {q.body}</div>
           {q.answer ? <div className="small"><b>A:</b> {q.answer}</div>
-            : <form className="row" style={{ flexWrap: "nowrap" }} onSubmit={async e => { e.preventDefault(); const a = (ans[q.id] || "").trim(); if (!a) return; try { await rpc("hp_answer", { p_gid: gid, p_mtok: tokens.mtok, p_qid: q.id, p_answer: a }); toast("Answer sent"); reload(); } catch { toast("Couldn't send your answer."); } }}>
+            : <form className="row" style={{ flexWrap: "nowrap" }} onSubmit={async e => { e.preventDefault(); const a = (ans[q.id] || "").trim(); if (!a) return; try { await rpc("hp_answer", { p_gid: gid, p_mtok: tokens.mtok, p_qid: q.id, p_answer: a }); toast("Answer sent"); reload(); } catch (e) { toast(safetyError(e,"Couldn't send your answer.")); } }}>
                 <input maxLength={300} placeholder="Your answer" aria-label="Your answer" value={ans[q.id] || ""} onChange={e => setAns({ ...ans, [q.id]: e.target.value })} /><button className="btn small" type="submit">Answer</button></form>}</div>)
           : <p className="muted small">No questions yet. People can ask you things anonymously, like your size or favorite color.</p>}
       </div>}
@@ -226,7 +231,7 @@ function Viewer({ gid, g, m, me, prof, items, state, tokens, reload, xm }) {
       {prof.address && <div className="panel stack"><h3>Mailing address</h3><p style={{ whiteSpace: "pre-wrap" }}>{prof.address}</p></div>}
       {!m.kid && me && <div className="panel stack">
         <h3>{xm ? "🤫 " : ""}Ask {m.name} a question anonymously</h3>
-        {m.claimed ? <><form className="row" style={{ flexWrap: "nowrap" }} onSubmit={async e => { e.preventDefault(); const t = q.trim(); if (!t) return; try { await rpc("hp_ask", { p_gid: gid, p_mtok: tokens.mtok, p_to: m.id, p_body: t }); setQ(""); toast("Question sent anonymously"); reload(); } catch { toast("Couldn't send your question."); } }}>
+        {m.claimed ? <><form className="row" style={{ flexWrap: "nowrap" }} onSubmit={async e => { e.preventDefault(); const t = q.trim(); if (!t) return; try { await rpc("hp_ask", { p_gid: gid, p_mtok: tokens.mtok, p_to: m.id, p_body: t }); setQ(""); toast("Question sent anonymously"); reload(); } catch (e) { toast(safetyError(e,"Couldn't send your question.")); } }}>
           <input maxLength={300} value={q} onChange={e => setQ(e.target.value)} placeholder={items.length ? "What size do you wear?" : "Could you add a few wishes to your list?"} aria-label="Your question" /><button className="btn small" type="submit">Ask</button></form>
           <p className="tiny muted">{m.name} won't see who asked.</p></> : <p className="muted small">You can ask a question once {m.name} has joined.</p>}
         {qs.length > 0 && <div className="stack" style={{ gap: 8 }}>{qs.map(x => <div className="msg" key={x.id}><div className="small"><b>Q:</b> {x.body}</div><div className={`small ${x.answer ? "" : "muted"}`}><b>A:</b> {x.answer || "Not answered yet"}</div></div>)}</div>}

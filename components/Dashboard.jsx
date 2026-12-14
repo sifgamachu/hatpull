@@ -1,8 +1,10 @@
 "use client";
+import {safetyError} from "../lib/safety/consent.mjs";
+import SafetyCenter from "./SafetyCenter";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useGroup } from "@/lib/useGroup";
-import { rpc, sb } from "@/lib/db";
+import { rpc, sb, ensureTerms, captureSession } from "@/lib/db";
 import { getG, delG } from "@/lib/store";
 import { isXmas, fmtDate, daysUntil, daysLeftText, money, CURRENCIES, inviteText } from "@/lib/core";
 import { toast, copy } from "@/lib/ui";
@@ -64,7 +66,7 @@ export default function Dashboard({ gid }) {
 
   async function postMsg(e) {
     e.preventDefault(); const t = msg.trim(); if (!t) return; setMsg("");
-    try { await rpc("hp_message", { p_gid: gid, p_mtok: tokens.mtok, p_body: t }); reload(); } catch { toast("Couldn't send your message."); setMsg(t); }
+    try { await rpc("hp_message", { p_gid: gid, p_mtok: tokens.mtok, p_body: t }); reload(); } catch (e) { toast(safetyError(e,"Couldn't send your message.")); setMsg(t); }
   }
   async function startLive() {
     try { await rpc("hp_admin_live", { p_gid: gid, p_atok: tokens.atok }); toast("Live draw in 30 seconds"); reload(); } catch { toast("Couldn't start the live draw."); }
@@ -75,7 +77,7 @@ export default function Dashboard({ gid }) {
     <div className="journey-surface celebration-page"><JourneyPaths active="celebrations"/>
       <Festive on={xm}/>
       <JourneyHeading eyebrow={isDraw?'Your Secret Santa':'Your wish-list group'} title={g.name} action={adm?<Link className="btn" href={`/invite/${gid}`}>Invite people →</Link>:null}><p>{[g.date&&fmtDate(g.date),g.budget&&money(g.cur,g.budget)+' per gift',ppl.length+' people'].filter(Boolean).join(' · ')}</p></JourneyHeading>
-      <CelebrationNav gid={gid} mid={me?.id} admin={adm}/>
+      <CelebrationNav gid={gid} mid={me?.id} admin={adm}/><SafetyCenter state={state} tokens={tokens} reload={reload}/>
       <section className="journey-next"><span className="journey-next-symbol" aria-hidden="true">✦</span><div><p className="eyebrow">Your next step</p><h2>{nextStep.label}</h2><p>{nextStep.detail}</p></div><Link className="btn" href={nextStep.href}>{nextStep.action} →</Link></section>
       <div className="celebration-counts"><div><strong>{joined}/{ppl.length}</strong><span>people joined</span></div><div><strong>{wishN}/{ppl.length}</strong><span>wish lists started</span></div>{isDraw&&<div><strong>{drawnN}/{ppl.length}</strong><span>names revealed</span></div>}</div>
       {welcome&&me&&<p className="note">You’re in, {me.name}. Your wish list{isDraw?' and drawn name are':' is'} saved here. Keep your personal link below for your next visit.</p>}
@@ -197,10 +199,13 @@ function PersonalLink({ gid, first }) {
 }
 
 async function redraw(body) {
+  const scope = await captureSession();
   const { data: { session } } = await sb().auth.getSession();
   if (!session) throw new Error("Sign in to the organizer account to manage this celebration.");
+  await ensureTerms();
+  scope.assertCurrent();
   const r = await fetch("/api/redraw", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) });
-  const out = await r.json(); if (!r.ok) throw new Error(out.error || "Couldn't save."); return out;
+  const out = await r.json(); scope.assertCurrent(); if (!r.ok) throw new Error(out.error || "Couldn't save."); return out;
 }
 
 function Settings({ gid, state, tokens, close, reload }) {
@@ -213,12 +218,12 @@ function Settings({ gid, state, tokens, close, reload }) {
     if (f.date && f.date !== (g.date || "") && f.date < today) return toast("That date has already passed. Pick a date in the future.");
     setBusy(true);
     try { await rpc("hp_admin_update", { p_gid: gid, p_atok: tokens.atok, p: { name: f.name, date: f.date, budget: f.budget, cur: f.cur, note: f.note, settings: { ...g.settings, venue: f.venue, mail: f.mail, wishVis: f.wishVis } } }); toast("Settings saved"); await reload(); close(); }
-    catch { toast("Couldn't save. Try again."); setBusy(false); }
+    catch (e) { toast(safetyError(e,"Couldn't save. Try again.")); setBusy(false); }
   }
   async function change(body, msg) {
     setBusy(true);
     try { await redraw({ gid, atok: tokens.atok, ...body }); toast(msg + (g.mode === "draw" ? ". Names redrawn." : "")); await reload(); close(); }
-    catch (e) { toast(e.message); setBusy(false); }
+    catch (e) { toast(safetyError(e,e.message)); setBusy(false); }
   }
   async function reset(m) {
     if (armed !== "r" + m.id) return setArmed("r" + m.id);
@@ -282,7 +287,7 @@ function Exclusions({ gid, state, tokens, close, reload }) {
   async function save() {
     setBusy(true);
     try { await redraw({ gid, atok: tokens.atok, exclusions: ppl.length<4 ? [] : Object.entries(excl).flatMap(([a, bs]) => bs.map(b => ({ a, b }))) }); toast("Exclusions saved. Names redrawn."); await reload(); close(); }
-    catch (e) { toast(e.message); setBusy(false); }
+    catch (e) { toast(safetyError(e,e.message)); setBusy(false); }
   }
   return (
     <Sheet onClose={close}>
@@ -319,7 +324,7 @@ function AddKid({ gid, tokens, close }) {
   async function add() {
     if (!n.trim()) return; setBusy(true);
     try { const id = await rpc("hp_add_kid", { p_gid: gid, p_mtok: tokens.mtok, p_name: n.trim() }); location.href = `/g/${gid}/w/${id}`; }
-    catch { toast("Couldn't add the wish list."); setBusy(false); }
+    catch (e) { toast(safetyError(e,"Couldn't add the wish list.")); setBusy(false); }
   }
   return (
     <Sheet onClose={close}>

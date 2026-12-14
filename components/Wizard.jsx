@@ -1,4 +1,5 @@
 "use client";
+import {safetyError} from "../lib/safety/consent.mjs";
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import Link from 'next/link';
@@ -8,7 +9,7 @@ import {toast} from '@/lib/ui';
 import {syncAccount,useUser} from '@/lib/auth';
 import {DRAFT_KEY,readWizardDraft} from '@/lib/wizard-draft.mjs';
 import {setupSteps,nextSetupStep,setupPeople,validateSetup,setupExclusions} from '@/lib/setup-flow.mjs';
-import {sb} from '@/lib/db';
+import {sb,ensureTerms,captureSession} from '@/lib/db';
 import Festive from './Festive';
 import SignIn from './SignIn';
 import AccountScene from './AccountScene';
@@ -54,12 +55,15 @@ function WizardFlow(){
     creating.current = true; setBusy(true); setErr("");
     try {
       const note = st.note || (st.mode === "draw" ? `✨ You've been invited to make a wish list and draw a name for ${st.name}!` : `✨ You've been invited to share your wish list for ${st.name}!`);
+      const scope=await captureSession();
       const { data: { session } } = await sb().auth.getSession();
       if (!session || session.user.is_anonymous) { setSignIn(true); setBusy(false); creating.current = false; return; }
+      await ensureTerms(); scope.assertCurrent();
       const res = await fetch("/api/create", { method: "POST", headers: { "content-type": "application/json", ...(session ? { authorization: `Bearer ${session.access_token}` } : {}) }, body: JSON.stringify({
         name: st.name, occasion: st.occ, date: st.date, budget: st.budget, cur: st.cur, note, mode: st.mode,
         orgName: st.orgName.trim(), includeMe: st.includeMe, people, exclusions: st.mode === "draw" ? allExcl : [] }) });
       let out; try { out = await res.json(); } catch { throw new Error("The server had a problem. Please try again in a moment."); }
+      scope.assertCurrent();
       if (res.status === 401) setSignIn(true);
       if (!res.ok) throw new Error(out.error || "Couldn't create the celebration.");
       try { sessionStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY); } catch {}
@@ -67,7 +71,7 @@ function WizardFlow(){
       await syncAccount();
       toast(`${st.name} created`);
       router.push(`/invite/${out.id}`);
-    } catch (e) { setErr(e instanceof TypeError ? "Can't reach the server. Check your connection and try again." : e.message); setBusy(false); creating.current = false; }
+    } catch (e) { setErr(e instanceof TypeError ? "Can't reach the server. Check your connection and try again." : safetyError(e,e.message)); setBusy(false); creating.current = false; }
   }
 
   let content,title,description;

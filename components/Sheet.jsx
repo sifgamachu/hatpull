@@ -26,6 +26,7 @@ export function Sheet({ children, onClose, className = "" }) {
     const h = el?.querySelector("h1,h2,h3"); if (h) { if (!h.id) h.id = "sheet-" + Math.random().toString(36).slice(2, 8); el.setAttribute("aria-labelledby", h.id); }
     el?.querySelector("button, input, select, textarea, a[href]")?.focus({ preventScroll: true });
     const k = e => {
+      if ([...document.querySelectorAll('[role="dialog"]')].at(-1) !== el) return;
       if (e.key === "Escape") { e.preventDefault(); close.current?.(); }
       if (e.key === "Tab") {
         const controls = [...el.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]')].filter(n => n.getClientRects().length);

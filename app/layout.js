@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import DomainMigration from "@/components/DomainMigration";
 import AuthSync from "@/components/AuthSync";
+import TermsConsent from "@/components/TermsConsent";
 import SeasonalDealsBanner from "@/components/SeasonalDealsBanner";
 import { blackFridayActive } from "@/lib/seasonal-promotion.mjs";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
         <DomainMigration />
         <SiteAnalytics />
         <AuthSync />
+        <TermsConsent />
       </body>
     </html>
   );

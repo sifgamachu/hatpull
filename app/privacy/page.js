@@ -8,7 +8,7 @@ export default function Page() {
     <div className="page prose">
       <Festive on={false} />
       <h1>Privacy Policy</h1>
-      <p className="muted">Last updated: November 15, 2026</p>
+      <p className="muted">Last updated: December 1, 2026</p>
       <p>Hatpull (the Secret Santa generator at hatpull.com and the name picker at hatpull.com/name-picker (formerly onlinenamepickertool.com)) is run by {who} ("we", "us"). This policy explains what we collect, why, and the choices you have. Contact us any time at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.address ? "" : " (our mailing address is available on request)"}.</p>
 
       <h2>What we collect</h2>
@@ -44,6 +44,9 @@ export default function Page() {
       <h2>The Hatpull mobile app</h2>
       <p>The mobile app uses the same Hatpull account and celebration database as the website. Sign-in sessions and saved invitation access are stored in encrypted device storage (iOS Keychain or Android Keystore-backed storage). On iOS, this storage may survive reinstalling the app. You can remove saved invitations from My account in the app. Signing out ends the app session but retains guest invitation links unless you remove them.</p>
       <p>Gift searches send search words and budget filters to Hatpull and the selected store as described below. The app does not request access to your contacts, microphone, camera or location. When you choose Share invitation, your device opens its share sheet; you choose the destination and whether to send. Account deletion is available in My account.</p>
+      <h2>Safety reports, blocks and community rules</h2>
+      <p>When you report content, we store the selected content, your report category and explanation, the celebration and member identifiers, and the review decision. Authorized Hatpull moderators can access this information to investigate abuse; it is not shown to the reported person or other participants. Reports do not include your private invitation token, draw results or gift reservations. Do not put passwords or unnecessary personal details in a report.</p>
+      <p>We also keep the community-rules version you accepted and the acceptance date, and store blocks so they work across devices. Anonymous question authors remain hidden from participants, but authorized moderators may identify them to investigate abuse. Reports and blocks are deleted when their celebration is deleted. Closed reports are reviewed for deletion after 90 days; evidence needed for an unresolved safety or legal matter may be retained longer. You can ask about your information or appeal a restriction using the contact details below.</p>
       <h2>Visitor statistics</h2>
       <p>We use Vercel Web Analytics to count page views. It doesn't use cookies and doesn't track you across other websites. Private celebration and invitation links are removed from the page addresses it records.</p>
 
